@@ -17,6 +17,7 @@ public class ApplicationDbContext(
     public DbSet<Pet> Pets { get; set; }
     public DbSet<Appointment> Appointments { get; set; }
     public DbSet<VaccinationRecord> VaccinationRecords { get; set; }
+    public DbSet<VeterinarianService> VeterinarianServices { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -90,6 +91,22 @@ public class ApplicationDbContext(
             .HasOne(v => v.Pet)
             .WithMany()
             .HasForeignKey(v => v.PetId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Veterinarian - Service (Many-to-Many)
+        builder.Entity<VeterinarianService>()
+            .HasKey(vs => new { vs.VeterinarianId, vs.ServiceId });
+
+        builder.Entity<VeterinarianService>()
+            .HasOne(vs => vs.Veterinarian)
+            .WithMany(v => v.VeterinarianServices)
+            .HasForeignKey(vs => vs.VeterinarianId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<VeterinarianService>()
+            .HasOne(vs => vs.Service)
+            .WithMany(s => s.VeterinarianServices)
+            .HasForeignKey(vs => vs.ServiceId)
             .OnDelete(DeleteBehavior.Restrict);
 
     }

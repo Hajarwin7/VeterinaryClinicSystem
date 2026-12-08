@@ -23,4 +23,7 @@ public class Service
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
+
+    public ICollection<VeterinarianService> VeterinarianServices { get; set; }
+    = new List<VeterinarianService>();
 }
