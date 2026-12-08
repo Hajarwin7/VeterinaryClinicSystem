@@ -451,6 +451,21 @@ namespace VeterinaryClinicSystem.Data.Migrations
                     b.ToTable("Veterinarians");
                 });
 
+            modelBuilder.Entity("VeterinaryClinicSystem.Models.VeterinarianService", b =>
+                {
+                    b.Property<int>("VeterinarianId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.HasKey("VeterinarianId", "ServiceId");
+
+                    b.HasIndex("ServiceId");
+
+                    b.ToTable("VeterinarianServices");
+                });
+
             modelBuilder.Entity("VeterinaryClinicSystem.Models.VeterinarianSpecialty", b =>
                 {
                     b.Property<int>("VeterinarianId")
@@ -577,6 +592,25 @@ namespace VeterinaryClinicSystem.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("VeterinaryClinicSystem.Models.VeterinarianService", b =>
+                {
+                    b.HasOne("VeterinaryClinicSystem.Models.Service", "Service")
+                        .WithMany("VeterinarianServices")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("VeterinaryClinicSystem.Models.Veterinarian", "Veterinarian")
+                        .WithMany("VeterinarianServices")
+                        .HasForeignKey("VeterinarianId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Service");
+
+                    b.Navigation("Veterinarian");
+                });
+
             modelBuilder.Entity("VeterinaryClinicSystem.Models.VeterinarianSpecialty", b =>
                 {
                     b.HasOne("VeterinaryClinicSystem.Models.Specialty", "Specialty")
@@ -596,9 +630,19 @@ namespace VeterinaryClinicSystem.Data.Migrations
                     b.Navigation("Veterinarian");
                 });
 
+            modelBuilder.Entity("VeterinaryClinicSystem.Models.Service", b =>
+                {
+                    b.Navigation("VeterinarianServices");
+                });
+
             modelBuilder.Entity("VeterinaryClinicSystem.Models.Specialty", b =>
                 {
                     b.Navigation("VeterinarianSpecialties");
+                });
+
+            modelBuilder.Entity("VeterinaryClinicSystem.Models.Veterinarian", b =>
+                {
+                    b.Navigation("VeterinarianServices");
                 });
 #pragma warning restore 612, 618
         }
