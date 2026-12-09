@@ -451,6 +451,39 @@ namespace VeterinaryClinicSystem.Data.Migrations
                     b.ToTable("Veterinarians");
                 });
 
+            modelBuilder.Entity("VeterinaryClinicSystem.Models.VeterinarianAvailability", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time");
+
+                    b.Property<int>("VeterinarianId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VeterinarianId");
+
+                    b.ToTable("VeterinarianAvailabilities");
+                });
+
             modelBuilder.Entity("VeterinaryClinicSystem.Models.VeterinarianService", b =>
                 {
                     b.Property<int>("VeterinarianId")
@@ -592,6 +625,17 @@ namespace VeterinaryClinicSystem.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("VeterinaryClinicSystem.Models.VeterinarianAvailability", b =>
+                {
+                    b.HasOne("VeterinaryClinicSystem.Models.Veterinarian", "Veterinarian")
+                        .WithMany("Availabilities")
+                        .HasForeignKey("VeterinarianId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Veterinarian");
+                });
+
             modelBuilder.Entity("VeterinaryClinicSystem.Models.VeterinarianService", b =>
                 {
                     b.HasOne("VeterinaryClinicSystem.Models.Service", "Service")
@@ -642,6 +686,8 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.Veterinarian", b =>
                 {
+                    b.Navigation("Availabilities");
+
                     b.Navigation("VeterinarianServices");
                 });
 #pragma warning restore 612, 618

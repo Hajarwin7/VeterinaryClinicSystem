@@ -21,5 +21,8 @@ public class Veterinarian
 
     public ICollection<VeterinarianService> VeterinarianServices { get; set; }
     = new List<VeterinarianService>();
+
+    public ICollection<VeterinarianAvailability> Availabilities { get; set; }
+    = new List<VeterinarianAvailability>();
 }
 
