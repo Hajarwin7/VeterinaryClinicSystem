@@ -19,6 +19,7 @@ public class ApplicationDbContext(
     public DbSet<VaccinationRecord> VaccinationRecords { get; set; }
     public DbSet<VeterinarianService> VeterinarianServices { get; set; }
     public DbSet<VeterinarianAvailability> VeterinarianAvailabilities { get; set; }
+    public DbSet<ClinicWorkingHour> ClinicWorkingHours { get; set; }
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
