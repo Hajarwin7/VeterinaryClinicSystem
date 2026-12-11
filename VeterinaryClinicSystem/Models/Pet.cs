@@ -29,7 +29,7 @@ public class Pet
     [Required]
     public string OwnerId { get; set; } = string.Empty;
 
-    public ApplicationUser Owner { get; set; } = null!;
+    public VeterinaryClinicSystem.Data.ApplicationUser Owner { get; set; } = null!;
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }

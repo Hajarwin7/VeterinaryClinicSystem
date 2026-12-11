@@ -1,5 +1,6 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
+using VeterinaryClinicSystem.Data;
 
 namespace VeterinaryClinicSystem.Models;
 
@@ -10,7 +11,7 @@ public class Veterinarian
     [Required]
     public string UserId { get; set; } = string.Empty;
 
-    public ApplicationUser User { get; set; } = null!;
+    public VeterinaryClinicSystem.Data.ApplicationUser User { get; set; } = null!;
 
     [StringLength(500)]
     public string? Bio { get; set; }
