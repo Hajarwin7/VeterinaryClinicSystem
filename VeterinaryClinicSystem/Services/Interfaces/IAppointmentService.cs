@@ -1,6 +1,38 @@
-﻿namespace VeterinaryClinicSystem.Services.Interfaces
+﻿
+using VeterinaryClinicSystem.DTOs;
+
+namespace VeterinaryClinicSystem.Services.Interfaces;
+
+public interface IAppointmentService
 {
-    public interface IAppointmentService
-    {
-    }
+    Task<AppointmentDto> CreateAppointmentAsync(
+        CreateAppointmentDto dto,
+        string ownerId);
+
+    Task<AppointmentDto?> GetAppointmentByIdAsync(
+        int appointmentId,
+        string requestingUserId,
+        bool isAdmin);
+
+    Task<IReadOnlyList<AppointmentDto>> GetAppointmentsForOwnerAsync(
+        string ownerId);
+
+    Task<bool> ApproveAppointmentAsync(
+        int appointmentId,
+        string requestingUserId,
+        bool isAdmin);
+
+    Task<bool> RejectAppointmentAsync(
+        int appointmentId,
+        string requestingUserId,
+        bool isAdmin);
+
+    Task<bool> AddExaminationNotesAsync(
+        int appointmentId,
+        AddExaminationNotesDto dto,
+        string requestingUserId,
+        bool isAdmin);
+
+    Task<IReadOnlyList<AppointmentDto>> GetAppointmentsForVeterinarianAsync(
+    string veterinarianUserId);
 }
