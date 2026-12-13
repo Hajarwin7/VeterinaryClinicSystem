@@ -282,6 +282,33 @@ public class AppointmentService : IAppointmentService
         return true;
     }
 
+    // Marks an approved appointment as completed by the admin or assigned veterinarian.
+    public async Task<bool> CompleteAppointmentAsync(
+        int appointmentId,
+        string requestingUserId,
+        bool isAdmin)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Veterinarian)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment == null)
+            return false;
+
+        if (!isAdmin &&
+            appointment.Veterinarian.UserId != requestingUserId)
+            return false;
+
+        if (appointment.Status != "Approved")
+            return false;
+
+        appointment.Status = "Completed";
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
     // Adds examination notes after the appointment is completed.
     public async Task<bool> AddExaminationNotesAsync(
         int appointmentId,

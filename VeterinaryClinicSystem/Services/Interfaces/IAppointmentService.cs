@@ -27,6 +27,13 @@ public interface IAppointmentService
         string requestingUserId,
         bool isAdmin);
 
+    Task<bool> CompleteAppointmentAsync(
+    int appointmentId,
+    string requestingUserId,
+    bool isAdmin);
+
+
+
     Task<bool> AddExaminationNotesAsync(
         int appointmentId,
         AddExaminationNotesDto dto,
