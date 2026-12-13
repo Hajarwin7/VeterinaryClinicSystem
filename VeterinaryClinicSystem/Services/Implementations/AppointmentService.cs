@@ -7,7 +7,7 @@ using VeterinaryClinicSystem.Services.Interfaces;
 
 namespace VeterinaryClinicSystem.Services.Implementations;
 
-public class AppointmentService
+public class AppointmentService : IAppointmentService
 {
     private readonly ApplicationDbContext _context;
 
@@ -16,6 +16,7 @@ public class AppointmentService
         _context = context;
     }
 
+    // Creates a new appointment after checking the pet, service, veterinarian, and availability.
     public async Task<AppointmentDto> CreateAppointmentAsync(
         CreateAppointmentDto dto,
         string ownerId)
@@ -132,5 +133,183 @@ public class AppointmentService
             Price = appointment.Price,
             Status = appointment.Status
         };
+
+
+    }
+    // Gets an appointment by ID while checking the user's access permissions
+    public async Task<AppointmentDto?> GetAppointmentByIdAsync(
+    int appointmentId,
+    string requestingUserId,
+    bool isAdmin)
+    {
+        var query = _context.Appointments
+            .Include(a => a.Pet)
+            .Include(a => a.Service)
+            .Include(a => a.Veterinarian)
+                .ThenInclude(v => v.User)
+            .AsQueryable();
+
+        if (!isAdmin)
+        {
+            var veterinarian = await _context.Veterinarians
+                .FirstOrDefaultAsync(v => v.UserId == requestingUserId);
+
+            query = query.Where(a =>
+                a.Pet.OwnerId == requestingUserId ||
+                (veterinarian != null &&
+                 a.VeterinarianId == veterinarian.Id));
+        }
+
+        var appointment = await query
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment == null)
+            return null;
+
+        return new AppointmentDto
+        {
+            Id = appointment.Id,
+            PetName = appointment.Pet.Name,
+            ServiceName = appointment.Service.Name,
+            VeterinarianName = appointment.Veterinarian.User.FullName,
+            AppointmentDateTime = appointment.AppointmentDateTime,
+            DurationMinutes = appointment.DurationMinutes,
+            Price = appointment.Price,
+            Status = appointment.Status
+        };
+    }
+    // Gets all appointments that belong to a specific pet owner
+    public async Task<IReadOnlyList<AppointmentDto>> GetAppointmentsForOwnerAsync(
+    string ownerId)
+    {
+        var appointments = await _context.Appointments
+            .Where(a => a.Pet.OwnerId == ownerId)
+            .Include(a => a.Pet)
+            .Include(a => a.Service)
+            .Include(a => a.Veterinarian)
+                .ThenInclude(v => v.User)
+            .OrderByDescending(a => a.AppointmentDateTime)
+            .ToListAsync();
+
+        return appointments.Select(a => new AppointmentDto
+        {
+            Id = a.Id,
+            PetName = a.Pet.Name,
+            ServiceName = a.Service.Name,
+            VeterinarianName = a.Veterinarian.User.FullName,
+            AppointmentDateTime = a.AppointmentDateTime,
+            DurationMinutes = a.DurationMinutes,
+            Price = a.Price,
+            Status = a.Status
+        }).ToList();
+    }
+    // Gets all appointments assigned to a specific veterinarian
+    public async Task<IReadOnlyList<AppointmentDto>> GetAppointmentsForVeterinarianAsync(
+    string veterinarianUserId)
+    {
+        var appointments = await _context.Appointments
+            .Where(a => a.Veterinarian.UserId == veterinarianUserId)
+            .Include(a => a.Pet)
+            .Include(a => a.Service)
+            .Include(a => a.Veterinarian)
+                .ThenInclude(v => v.User)
+            .OrderByDescending(a => a.AppointmentDateTime)
+            .ToListAsync();
+
+        return appointments.Select(a => new AppointmentDto
+        {
+            Id = a.Id,
+            PetName = a.Pet.Name,
+            ServiceName = a.Service.Name,
+            VeterinarianName = a.Veterinarian.User.FullName,
+            AppointmentDateTime = a.AppointmentDateTime,
+            DurationMinutes = a.DurationMinutes,
+            Price = a.Price,
+            Status = a.Status
+        }).ToList();
+    }
+    // Approves a pending appointment by the admin or the assigned veterinarian.
+    public async Task<bool> ApproveAppointmentAsync(
+        int appointmentId,
+        string requestingUserId,
+        bool isAdmin)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Veterinarian)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment == null)
+            return false;
+
+        if (!isAdmin &&
+            appointment.Veterinarian.UserId != requestingUserId)
+            return false;
+
+        if (appointment.Status != "Pending")
+            return false;
+
+        appointment.Status = "Approved";
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
+    // Rejects a pending appointment by the admin or the assigned veterinarian.
+    public async Task<bool> RejectAppointmentAsync(
+        int appointmentId,
+        string requestingUserId,
+        bool isAdmin)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Veterinarian)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment == null)
+            return false;
+
+        if (!isAdmin &&
+            appointment.Veterinarian.UserId != requestingUserId)
+            return false;
+
+        if (appointment.Status != "Pending")
+            return false;
+
+        appointment.Status = "Rejected";
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
+    // Adds examination notes after the appointment is completed.
+    public async Task<bool> AddExaminationNotesAsync(
+        int appointmentId,
+        AddExaminationNotesDto dto,
+        string requestingUserId,
+        bool isAdmin)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Veterinarian)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment == null)
+            return false;
+
+        if (!isAdmin &&
+            appointment.Veterinarian.UserId != requestingUserId)
+            return false;
+
+        if (appointment.Status != "Completed")
+            return false;
+
+        if (string.IsNullOrWhiteSpace(dto.ExaminationNotes))
+            return false;
+
+        appointment.ExaminationNotes = dto.ExaminationNotes.Trim();
+
+        await _context.SaveChangesAsync();
+
+        return true;
     }
 }
