@@ -17,7 +17,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -279,7 +279,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasIndex("VeterinarianId");
 
-                    b.ToTable("Appointments");
+                    b.ToTable("Appointments", (string)null);
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.ClinicWorkingHour", b =>
@@ -307,7 +307,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ClinicWorkingHours");
+                    b.ToTable("ClinicWorkingHours", (string)null);
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.Pet", b =>
@@ -353,7 +353,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasIndex("OwnerId");
 
-                    b.ToTable("Pets");
+                    b.ToTable("Pets", (string)null);
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.Service", b =>
@@ -388,7 +388,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Services");
+                    b.ToTable("Services", (string)null);
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.Specialty", b =>
@@ -413,7 +413,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Specialties");
+                    b.ToTable("Specialties", (string)null);
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.VaccinationRecord", b =>
@@ -446,7 +446,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasIndex("PetId");
 
-                    b.ToTable("VaccinationRecords");
+                    b.ToTable("VaccinationRecords", (string)null);
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.Veterinarian", b =>
@@ -476,7 +476,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Veterinarians");
+                    b.ToTable("Veterinarians", (string)null);
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.VeterinarianAvailability", b =>
@@ -509,7 +509,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasIndex("VeterinarianId");
 
-                    b.ToTable("VeterinarianAvailabilities");
+                    b.ToTable("VeterinarianAvailabilities", (string)null);
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.VeterinarianService", b =>
@@ -524,7 +524,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasIndex("ServiceId");
 
-                    b.ToTable("VeterinarianServices");
+                    b.ToTable("VeterinarianServices", (string)null);
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.VeterinarianSpecialty", b =>
@@ -539,7 +539,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasIndex("SpecialtyId");
 
-                    b.ToTable("VeterinarianSpecialties");
+                    b.ToTable("VeterinarianSpecialties", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

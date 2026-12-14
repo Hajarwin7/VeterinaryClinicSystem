@@ -32,6 +32,7 @@ builder.Services.AddControllersWithViews();
 // Register application services
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
+builder.Services.AddScoped<ISpecialtyCatalogService, SpecialtyCatalogService>();
 var app = builder.Build();
 
 
