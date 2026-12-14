@@ -17,7 +17,7 @@ public class Service
     [Range(5, 480)]
     public int DurationMinutes { get; set; }
 
-    [Range(typeof(decimal), "0.01", "9999999.99")]
+    [Range(typeof(decimal), "0", "9999999.99")]
     public decimal Price { get; set; }
 
     public bool IsActive { get; set; } = true;
