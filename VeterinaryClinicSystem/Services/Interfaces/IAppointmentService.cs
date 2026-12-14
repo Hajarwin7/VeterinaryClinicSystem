@@ -42,4 +42,6 @@ public interface IAppointmentService
 
     Task<IReadOnlyList<AppointmentDto>> GetAppointmentsForVeterinarianAsync(
     string veterinarianUserId);
+    Task<AppointmentFormDataDto> GetAppointmentFormDataAsync(
+    string ownerId);
 }

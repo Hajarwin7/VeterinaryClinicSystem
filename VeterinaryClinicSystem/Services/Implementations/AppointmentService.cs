@@ -16,6 +16,52 @@ public class AppointmentService : IAppointmentService
         _context = context;
     }
 
+
+    // Gets the data needed to display the appointment creation form.
+    public async Task<AppointmentFormDataDto> GetAppointmentFormDataAsync(
+        string ownerId)
+    {
+        var pets = await _context.Pets
+            .Where(p => p.OwnerId == ownerId)
+            .OrderBy(p => p.Name)
+            .Select(p => new LookupItemDto
+            {
+                Id = p.Id,
+                Name = p.Name
+            })
+            .ToListAsync();
+
+        var services = await _context.Services
+            .Where(s => s.IsActive)
+            .OrderBy(s => s.Name)
+            .Select(s => new LookupItemDto
+            {
+                Id = s.Id,
+                Name = s.Name
+            })
+            .ToListAsync();
+
+        var veterinarians = await _context.Veterinarians
+            .Where(v =>
+                v.IsActive &&
+                v.VeterinarianServices.Any(vs => vs.Service.IsActive))
+            .OrderBy(v => v.User.FullName)
+            .Select(v => new LookupItemDto
+            {
+                Id = v.Id,
+                Name = v.User.FullName
+            })
+            .ToListAsync();
+
+        return new AppointmentFormDataDto
+        {
+            Pets = pets,
+            Services = services,
+            Veterinarians = veterinarians
+        };
+    }
+
+
     // Creates a new appointment after checking the pet, service, veterinarian, and availability.
     public async Task<AppointmentDto> CreateAppointmentAsync(
         CreateAppointmentDto dto,

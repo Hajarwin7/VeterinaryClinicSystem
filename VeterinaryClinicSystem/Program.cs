@@ -2,7 +2,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinaryClinicSystem.Data;
-using VeterinaryClinicSystem.Models;
+using VeterinaryClinicSystem.Services.Implementations;
+using VeterinaryClinicSystem.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,7 +29,71 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 // MVC
 builder.Services.AddControllersWithViews();
 
+// Register application services
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 var app = builder.Build();
+
+
+
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider
+        .GetRequiredService<RoleManager<IdentityRole>>();
+
+    string[] roles = { "Admin", "Veterinarian", "Member" };
+
+    foreach (var role in roles)
+    {
+        if (!await roleManager.RoleExistsAsync(role))
+        {
+            var result = await roleManager.CreateAsync(new IdentityRole(role));
+
+            if (!result.Succeeded)
+            {
+                var errors = string.Join("; ",
+                    result.Errors.Select(e => e.Description));
+
+                throw new InvalidOperationException(
+                    $"Failed to create role '{role}': {errors}");
+            }
+        }
+    }
+
+    // Bootstrap the first Admin account (Development only)
+    if (app.Environment.IsDevelopment())
+    {
+        var userManager = scope.ServiceProvider
+            .GetRequiredService<UserManager<ApplicationUser>>();
+
+        var adminEmail = builder.Configuration["BootstrapAdmin:Email"];
+
+        if (!string.IsNullOrWhiteSpace(adminEmail))
+        {
+            var adminUser = await userManager.FindByEmailAsync(adminEmail);
+
+            if (adminUser == null)
+            {
+                throw new InvalidOperationException(
+                    $"Bootstrap Admin user '{adminEmail}' was not found.");
+            }
+
+            if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
+            {
+                var result = await userManager.AddToRoleAsync(adminUser, "Admin");
+
+                if (!result.Succeeded)
+                {
+                    var errors = string.Join("; ",
+                        result.Errors.Select(e => e.Description));
+
+                    throw new InvalidOperationException(
+                        $"Failed to assign Admin role: {errors}");
+                }
+            }
+        }
+    }
+}
+
 
 // Middleware
 if (app.Environment.IsDevelopment())
