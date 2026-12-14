@@ -42,9 +42,9 @@ public class ApplicationDbContext(
             .HasKey(vs => new { vs.VeterinarianId, vs.SpecialtyId });
 
         builder.Entity<VeterinarianSpecialty>()
-            .HasOne(vs => vs.Veterinarian)
-            .WithMany()
-            .HasForeignKey(vs => vs.VeterinarianId);
+     .HasOne(vs => vs.Veterinarian)
+     .WithMany(v => v.VeterinarianSpecialties)
+     .HasForeignKey(vs => vs.VeterinarianId);
 
         builder.Entity<VeterinarianSpecialty>()
             .HasOne(vs => vs.Specialty)

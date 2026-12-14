@@ -33,6 +33,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
 builder.Services.AddScoped<ISpecialtyCatalogService, SpecialtyCatalogService>();
+builder.Services.AddScoped<IVeterinarianManagementService, VeterinarianManagementService>();
 var app = builder.Build();
 
 
