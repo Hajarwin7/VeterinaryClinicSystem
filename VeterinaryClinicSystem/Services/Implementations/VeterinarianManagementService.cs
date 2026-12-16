@@ -1,11 +1,11 @@
 ﻿
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VeterinaryClinicSystem.Data;
 using VeterinaryClinicSystem.Models;
 using VeterinaryClinicSystem.Services.Interfaces;
 using VeterinaryClinicSystem.ViewModels;
-using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace VeterinaryClinicSystem.Services.Implementations;
 
@@ -34,15 +34,19 @@ public class VeterinarianManagementService : IVeterinarianManagementService
             .ToListAsync();
     }
 
+
     public async Task<Veterinarian?> GetByIdAsync(int id)
     {
         return await _context.Veterinarians
             .Include(v => v.User)
             .Include(v => v.VeterinarianServices)
                 .ThenInclude(vs => vs.Service)
+            .Include(v => v.VeterinarianSpecialties)
+                .ThenInclude(vs => vs.Specialty)
             .Include(v => v.Availabilities)
             .FirstOrDefaultAsync(v => v.Id == id);
     }
+
 
     public async Task<VeterinarianFormViewModel> GetFormDataAsync()
     {
@@ -59,7 +63,8 @@ public class VeterinarianManagementService : IVeterinarianManagementService
 
         var services = await _context.Services
             .AsNoTracking()
-            .Where(s => s.IsActive)
+            .Where(s => s.IsActive &&
+                        s.Category == ServiceCategory.Medical)
             .OrderBy(s => s.Name)
             .Select(s => new SelectListItem
             {
@@ -98,7 +103,9 @@ public class VeterinarianManagementService : IVeterinarianManagementService
             .ToListAsync();
 
         var validServiceIds = await _context.Services
-            .Where(s => s.IsActive && serviceIds.Contains(s.Id))
+            .Where(s => s.IsActive &&
+                        s.Category == ServiceCategory.Medical &&
+                        serviceIds.Contains(s.Id))
             .Select(s => s.Id)
             .ToListAsync();
 
@@ -203,7 +210,9 @@ public class VeterinarianManagementService : IVeterinarianManagementService
             .ToListAsync();
 
         var validServiceIds = await _context.Services
-            .Where(s => s.IsActive && serviceIds.Contains(s.Id))
+            .Where(s => s.IsActive &&
+                        s.Category == ServiceCategory.Medical &&
+                        serviceIds.Contains(s.Id))
             .Select(s => s.Id)
             .ToListAsync();
 
@@ -273,5 +282,63 @@ public class VeterinarianManagementService : IVeterinarianManagementService
         await _context.SaveChangesAsync();
 
         return true;
+    }
+
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var veterinarian = await _context.Veterinarians
+            .Include(v => v.User)
+            .Include(v => v.VeterinarianServices)
+            .Include(v => v.VeterinarianSpecialties)
+            .Include(v => v.Availabilities)
+            .FirstOrDefaultAsync(v => v.Id == id);
+
+        if (veterinarian == null)
+            return false;
+
+        // Prevent deletion if appointments exist.
+        var hasAppointments = await _context.Appointments
+            .AnyAsync(a => a.VeterinarianId == id);
+
+        if (hasAppointments)
+            return false;
+
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        try
+        {
+            _context.VeterinarianServices.RemoveRange(
+                veterinarian.VeterinarianServices);
+
+            _context.VeterinarianSpecialties.RemoveRange(
+                veterinarian.VeterinarianSpecialties);
+
+            _context.VeterinarianAvailabilities.RemoveRange(
+                veterinarian.Availabilities);
+
+            _context.Veterinarians.Remove(veterinarian);
+
+            await _context.SaveChangesAsync();
+
+            var deleteUserResult =
+                await _userManager.DeleteAsync(veterinarian.User);
+
+            if (!deleteUserResult.Succeeded)
+            {
+                await transaction.RollbackAsync();
+                return false;
+            }
+
+            await transaction.CommitAsync();
+
+            return true;
+        }
+        catch (DbUpdateException)
+        {
+            await transaction.RollbackAsync();
+            return false;
+        }
     }
 }

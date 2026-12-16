@@ -41,6 +41,18 @@
                 </div>
 
                 <div class="mb-3">
+                    <label asp-for="Category" class="form-label">
+                        Service Category
+                    </label>
+                    <select asp-for="Category"
+                            asp-items="Html.GetEnumSelectList<VeterinaryClinicSystem.Models.ServiceCategory>()"
+                            class="form-select">
+                    </select>
+                    <span asp-validation-for="Category"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
                     <label asp-for="DurationMinutes" class="form-label">
                         Duration (Minutes)
                     </label>

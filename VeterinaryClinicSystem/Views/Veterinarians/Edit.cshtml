@@ -1,0 +1,173 @@
+﻿@model VeterinaryClinicSystem.ViewModels.VeterinarianFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Veterinarian";
+}
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Edit Veterinarian</h2>
+            <p class="text-muted mb-0">
+                Update the veterinarian's account and professional profile.
+            </p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            Back to List
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <h5 class="mb-3">Personal Information</h5>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="FullName" class="form-label">
+                            Full Name
+                        </label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Email" class="form-label">
+                            Email Address
+                        </label>
+                        <input asp-for="Email"
+                               type="email"
+                               class="form-control" />
+                        <span asp-validation-for="Email"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="PhoneNumber" class="form-label">
+                            Phone Number
+                        </label>
+                        <input asp-for="PhoneNumber" class="form-control" />
+                        <span asp-validation-for="PhoneNumber"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="IsActive" class="form-label">
+                            Account Status
+                        </label>
+                        <select asp-for="IsActive" class="form-select">
+                            <option value="true">Active</option>
+                            <option value="false">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <h5 class="mb-3">Professional Information</h5>
+
+                <div class="mb-3">
+                    <label asp-for="Bio" class="form-label">
+                        Biography
+                    </label>
+                    <textarea asp-for="Bio"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Enter a short professional biography"></textarea>
+                    <span asp-validation-for="Bio"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Specialties</label>
+
+                        <div class="border rounded p-3"
+                             style="max-height: 220px; overflow-y: auto;">
+
+                            @foreach (var specialty in Model.AvailableSpecialties)
+                            {
+                                var specialtyId = int.Parse(specialty.Value!);
+
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="SelectedSpecialtyIds"
+                                           value="@specialty.Value"
+                                           id="specialty_@specialty.Value"
+                                           checked="@(Model.SelectedSpecialtyIds.Contains(specialtyId) ? "checked" : null)" />
+
+                                    <label class="form-check-label"
+                                           for="specialty_@specialty.Value">
+                                        @specialty.Text
+                                    </label>
+                                </div>
+                            }
+                        </div>
+
+                        <span asp-validation-for="SelectedSpecialtyIds"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Medical Services</label>
+
+                        <div class="border rounded p-3"
+                             style="max-height: 220px; overflow-y: auto;">
+
+                            @foreach (var service in Model.AvailableServices)
+                            {
+                                var serviceId = int.Parse(service.Value!);
+
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="SelectedServiceIds"
+                                           value="@service.Value"
+                                           id="service_@service.Value"
+                                           checked="@(Model.SelectedServiceIds.Contains(serviceId) ? "checked" : null)" />
+
+                                    <label class="form-check-label"
+                                           for="service_@service.Value">
+                                        @service.Text
+                                    </label>
+                                </div>
+                            }
+                        </div>
+
+                        <span asp-validation-for="SelectedServiceIds"
+                              class="text-danger"></span>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,5 +1,6 @@
 ﻿
 using System.ComponentModel.DataAnnotations;
+using VeterinaryClinicSystem.Models;
 
 namespace VeterinaryClinicSystem.ViewModels;
 
@@ -13,6 +14,9 @@ public class ServiceFormViewModel
 
     [StringLength(500, ErrorMessage = "Description cannot exceed 500 characters.")]
     public string? Description { get; set; }
+
+    [Required]
+    public ServiceCategory Category { get; set; } = ServiceCategory.Medical;
 
     [Range(5, 480, ErrorMessage = "Duration must be between 5 and 480 minutes.")]
     public int DurationMinutes { get; set; }

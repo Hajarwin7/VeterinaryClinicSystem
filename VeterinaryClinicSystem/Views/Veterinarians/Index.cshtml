@@ -18,6 +18,24 @@
         </a>
     </div>
 
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close"
+                    data-bs-dismiss="alert"></button>
+        </div>
+    }
+
     @if (Model.Count == 0)
     {
         <div class="alert alert-info">
@@ -68,11 +86,40 @@
                                     }
                                 </td>
                                 <td>
-                                    <a asp-action="Edit"
-                                       asp-route-id="@veterinarian.Id"
-                                       class="btn btn-sm btn-outline-primary">
-                                        Edit
-                                    </a>
+                                    <div class="d-flex gap-2">
+                                        <a asp-action="Edit"
+                                           asp-route-id="@veterinarian.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Edit
+                                        </a>
+
+                                        @if (veterinarian.IsActive)
+                                        {
+                                            <form asp-action="Deactivate"
+                                                  asp-route-id="@veterinarian.Id"
+                                                  method="post"
+                                                  onsubmit="return confirm('Are you sure you want to deactivate this veterinarian?');">
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-warning">
+                                                    Deactivate
+                                                </button>
+                                            </form>
+                                        }
+
+                                        <form asp-action="Delete"
+                                              asp-route-id="@veterinarian.Id"
+                                              method="post"
+                                              onsubmit="return confirm('Are you sure you want to permanently delete this veterinarian? This action cannot be undone.');">
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         }

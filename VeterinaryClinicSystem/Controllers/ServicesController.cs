@@ -17,7 +17,6 @@ public class ServicesController : Controller
         _serviceCatalog = serviceCatalog;
     }
 
-    // GET: /Services
     [HttpGet]
     public async Task<IActionResult> Index()
     {
@@ -25,14 +24,12 @@ public class ServicesController : Controller
         return View(services);
     }
 
-    // GET: /Services/Create
     [HttpGet]
     public IActionResult Create()
     {
         return View(new ServiceFormViewModel());
     }
 
-    // POST: /Services/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ServiceFormViewModel model)
@@ -44,6 +41,7 @@ public class ServicesController : Controller
         {
             Name = model.Name,
             Description = model.Description,
+            Category = model.Category,
             DurationMinutes = model.DurationMinutes,
             Price = model.Price,
             IsActive = model.IsActive
@@ -56,7 +54,6 @@ public class ServicesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // GET: /Services/Edit/5
     [HttpGet]
     public async Task<IActionResult> Edit(int? id)
     {
@@ -73,6 +70,7 @@ public class ServicesController : Controller
             Id = service.Id,
             Name = service.Name,
             Description = service.Description,
+            Category = service.Category,
             DurationMinutes = service.DurationMinutes,
             Price = service.Price,
             IsActive = service.IsActive
@@ -81,7 +79,6 @@ public class ServicesController : Controller
         return View(model);
     }
 
-    // POST: /Services/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(
@@ -98,6 +95,7 @@ public class ServicesController : Controller
         {
             Name = model.Name,
             Description = model.Description,
+            Category = model.Category,
             DurationMinutes = model.DurationMinutes,
             Price = model.Price,
             IsActive = model.IsActive
@@ -113,7 +111,6 @@ public class ServicesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // GET: /Services/Delete/5
     [HttpGet]
     public async Task<IActionResult> Delete(int? id)
     {
@@ -128,7 +125,6 @@ public class ServicesController : Controller
         return View(service);
     }
 
-    // POST: /Services/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)

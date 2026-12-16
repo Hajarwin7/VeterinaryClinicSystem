@@ -159,7 +159,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("VeterinaryClinicSystem.Models.ApplicationUser", b =>
+            modelBuilder.Entity("VeterinaryClinicSystem.Data.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
@@ -279,7 +279,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasIndex("VeterinarianId");
 
-                    b.ToTable("Appointments", (string)null);
+                    b.ToTable("Appointments");
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.ClinicWorkingHour", b =>
@@ -307,7 +307,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ClinicWorkingHours", (string)null);
+                    b.ToTable("ClinicWorkingHours");
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.Pet", b =>
@@ -353,7 +353,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasIndex("OwnerId");
 
-                    b.ToTable("Pets", (string)null);
+                    b.ToTable("Pets");
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.Service", b =>
@@ -363,6 +363,9 @@ namespace VeterinaryClinicSystem.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Category")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
@@ -388,7 +391,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Services", (string)null);
+                    b.ToTable("Services");
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.Specialty", b =>
@@ -413,7 +416,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Specialties", (string)null);
+                    b.ToTable("Specialties");
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.VaccinationRecord", b =>
@@ -446,7 +449,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasIndex("PetId");
 
-                    b.ToTable("VaccinationRecords", (string)null);
+                    b.ToTable("VaccinationRecords");
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.Veterinarian", b =>
@@ -476,7 +479,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Veterinarians", (string)null);
+                    b.ToTable("Veterinarians");
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.VeterinarianAvailability", b =>
@@ -509,7 +512,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasIndex("VeterinarianId");
 
-                    b.ToTable("VeterinarianAvailabilities", (string)null);
+                    b.ToTable("VeterinarianAvailabilities");
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.VeterinarianService", b =>
@@ -524,7 +527,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasIndex("ServiceId");
 
-                    b.ToTable("VeterinarianServices", (string)null);
+                    b.ToTable("VeterinarianServices");
                 });
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.VeterinarianSpecialty", b =>
@@ -539,7 +542,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
                     b.HasIndex("SpecialtyId");
 
-                    b.ToTable("VeterinarianSpecialties", (string)null);
+                    b.ToTable("VeterinarianSpecialties");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -553,7 +556,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("VeterinaryClinicSystem.Models.ApplicationUser", null)
+                    b.HasOne("VeterinaryClinicSystem.Data.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -562,7 +565,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("VeterinaryClinicSystem.Models.ApplicationUser", null)
+                    b.HasOne("VeterinaryClinicSystem.Data.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -577,7 +580,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("VeterinaryClinicSystem.Models.ApplicationUser", null)
+                    b.HasOne("VeterinaryClinicSystem.Data.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -586,7 +589,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("VeterinaryClinicSystem.Models.ApplicationUser", null)
+                    b.HasOne("VeterinaryClinicSystem.Data.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -622,7 +625,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.Pet", b =>
                 {
-                    b.HasOne("VeterinaryClinicSystem.Models.ApplicationUser", "Owner")
+                    b.HasOne("VeterinaryClinicSystem.Data.ApplicationUser", "Owner")
                         .WithMany()
                         .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -644,7 +647,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
 
             modelBuilder.Entity("VeterinaryClinicSystem.Models.Veterinarian", b =>
                 {
-                    b.HasOne("VeterinaryClinicSystem.Models.ApplicationUser", "User")
+                    b.HasOne("VeterinaryClinicSystem.Data.ApplicationUser", "User")
                         .WithOne()
                         .HasForeignKey("VeterinaryClinicSystem.Models.Veterinarian", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -692,7 +695,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
                         .IsRequired();
 
                     b.HasOne("VeterinaryClinicSystem.Models.Veterinarian", "Veterinarian")
-                        .WithMany()
+                        .WithMany("VeterinarianSpecialties")
                         .HasForeignKey("VeterinarianId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -717,6 +720,8 @@ namespace VeterinaryClinicSystem.Data.Migrations
                     b.Navigation("Availabilities");
 
                     b.Navigation("VeterinarianServices");
+
+                    b.Navigation("VeterinarianSpecialties");
                 });
 #pragma warning restore 612, 618
         }

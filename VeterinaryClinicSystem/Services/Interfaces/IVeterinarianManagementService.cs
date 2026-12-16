@@ -15,6 +15,7 @@ public interface IVeterinarianManagementService
     Task<bool> UpdateAsync(int id, VeterinarianFormViewModel model);
 
     Task<bool> DeactivateAsync(int id);
+    Task<bool> DeleteAsync(int id);
 
     Task<VeterinarianFormViewModel> GetFormDataAsync();
 }

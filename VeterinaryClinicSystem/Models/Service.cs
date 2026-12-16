@@ -14,6 +14,8 @@ public class Service
     [StringLength(500)]
     public string? Description { get; set; }
 
+    public ServiceCategory Category { get; set; } = ServiceCategory.Medical;
+
     [Range(5, 480)]
     public int DurationMinutes { get; set; }
 
@@ -25,5 +27,5 @@ public class Service
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
     public ICollection<VeterinarianService> VeterinarianServices { get; set; }
-    = new List<VeterinarianService>();
+        = new List<VeterinarianService>();
 }

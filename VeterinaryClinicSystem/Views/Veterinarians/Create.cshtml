@@ -118,39 +118,63 @@
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label asp-for="SelectedSpecialtyIds"
-                               class="form-label">
-                            Specialties
-                        </label>
-                        <select asp-for="SelectedSpecialtyIds"
-                                asp-items="Model.AvailableSpecialties"
-                                class="form-select"
-                                multiple
-                                size="5">
-                        </select>
+                        <label class="form-label">Specialties</label>
+
+                        <div class="border rounded p-3"
+                             style="max-height: 220px; overflow-y: auto;">
+
+                            @foreach (var specialty in Model.AvailableSpecialties)
+                            {
+                                var specialtyId = int.Parse(specialty.Value!);
+
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="SelectedSpecialtyIds"
+                                           value="@specialty.Value"
+                                           id="specialty_@specialty.Value"
+                                           checked="@(Model.SelectedSpecialtyIds.Contains(specialtyId) ? "checked" : null)" />
+
+                                    <label class="form-check-label"
+                                           for="specialty_@specialty.Value">
+                                        @specialty.Text
+                                    </label>
+                                </div>
+                            }
+                        </div>
+
                         <span asp-validation-for="SelectedSpecialtyIds"
                               class="text-danger"></span>
-                        <small class="text-muted">
-                            Hold Ctrl to select multiple specialties.
-                        </small>
                     </div>
 
                     <div class="col-md-6 mb-3">
-                        <label asp-for="SelectedServiceIds"
-                               class="form-label">
-                            Services
-                        </label>
-                        <select asp-for="SelectedServiceIds"
-                                asp-items="Model.AvailableServices"
-                                class="form-select"
-                                multiple
-                                size="5">
-                        </select>
+                        <label class="form-label">Medical Services</label>
+
+                        <div class="border rounded p-3"
+                             style="max-height: 220px; overflow-y: auto;">
+
+                            @foreach (var service in Model.AvailableServices)
+                            {
+                                var serviceId = int.Parse(service.Value!);
+
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="SelectedServiceIds"
+                                           value="@service.Value"
+                                           id="service_@service.Value"
+                                           checked="@(Model.SelectedServiceIds.Contains(serviceId) ? "checked" : null)" />
+
+                                    <label class="form-check-label"
+                                           for="service_@service.Value">
+                                        @service.Text
+                                    </label>
+                                </div>
+                            }
+                        </div>
+
                         <span asp-validation-for="SelectedServiceIds"
                               class="text-danger"></span>
-                        <small class="text-muted">
-                            Hold Ctrl to select multiple services.
-                        </small>
                     </div>
                 </div>
 
@@ -175,3 +199,4 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
+ٍ

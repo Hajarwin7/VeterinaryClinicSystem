@@ -46,6 +46,7 @@ public class ServiceCatalogService : IServiceCatalogService
 
         existingService.Name = service.Name;
         existingService.Description = service.Description;
+        existingService.Category = service.Category;
         existingService.DurationMinutes = service.DurationMinutes;
         existingService.Price = service.Price;
         existingService.IsActive = service.IsActive;
