@@ -57,6 +57,7 @@
                             <th>Actions</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         @foreach (var veterinarian in Model)
                         {
@@ -64,13 +65,17 @@
                                 <td>
                                     <strong>@veterinarian.User.FullName</strong>
                                 </td>
+
                                 <td>@veterinarian.User.Email</td>
+
                                 <td>
                                     @(veterinarian.User.PhoneNumber ?? "—")
                                 </td>
+
                                 <td>
                                     @veterinarian.VeterinarianServices.Count
                                 </td>
+
                                 <td>
                                     @if (veterinarian.IsActive)
                                     {
@@ -85,8 +90,17 @@
                                         </span>
                                     }
                                 </td>
+
                                 <td>
-                                    <div class="d-flex gap-2">
+                                    <div class="d-flex gap-2 flex-wrap">
+
+                                        <a asp-controller="VeterinarianAvailabilities"
+                                           asp-action="Index"
+                                           asp-route-veterinarianId="@veterinarian.Id"
+                                           class="btn btn-sm btn-outline-info">
+                                            Availability
+                                        </a>
+
                                         <a asp-action="Edit"
                                            asp-route-id="@veterinarian.Id"
                                            class="btn btn-sm btn-outline-primary">
@@ -99,6 +113,7 @@
                                                   asp-route-id="@veterinarian.Id"
                                                   method="post"
                                                   onsubmit="return confirm('Are you sure you want to deactivate this veterinarian?');">
+
                                                 @Html.AntiForgeryToken()
 
                                                 <button type="submit"
@@ -112,6 +127,7 @@
                                               asp-route-id="@veterinarian.Id"
                                               method="post"
                                               onsubmit="return confirm('Are you sure you want to permanently delete this veterinarian? This action cannot be undone.');">
+
                                             @Html.AntiForgeryToken()
 
                                             <button type="submit"
@@ -119,6 +135,7 @@
                                                 Delete
                                             </button>
                                         </form>
+
                                     </div>
                                 </td>
                             </tr>
