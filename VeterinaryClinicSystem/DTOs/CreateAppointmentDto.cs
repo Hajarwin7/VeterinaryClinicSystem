@@ -11,8 +11,8 @@ public class CreateAppointmentDto
     [Required]
     public int ServiceId { get; set; }
 
-    [Required]
-    public int VeterinarianId { get; set; }
+    [Range(1, int.MaxValue, ErrorMessage = "Please select a valid veterinarian.")]
+    public int? VeterinarianId { get; set; }
 
     [Required]
     public DateTime AppointmentDateTime { get; set; }

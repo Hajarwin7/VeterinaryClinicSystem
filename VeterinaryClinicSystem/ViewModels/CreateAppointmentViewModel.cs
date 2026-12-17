@@ -12,8 +12,7 @@ public class CreateAppointmentViewModel
     [Range(1, int.MaxValue, ErrorMessage = "Please select a service.")]
     public int ServiceId { get; set; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Please select a veterinarian.")]
-    public int VeterinarianId { get; set; }
+    public int? VeterinarianId { get; set; }
 
     [Required]
     [DataType(DataType.DateTime)]
@@ -27,4 +26,7 @@ public class CreateAppointmentViewModel
 
     public IEnumerable<SelectListItem> Veterinarians { get; set; }
         = new List<SelectListItem>();
+
+    public Dictionary<int, string> ServiceCategories { get; set; }
+    = new();
 }

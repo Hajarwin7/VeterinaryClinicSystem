@@ -268,7 +268,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<int>("VeterinarianId")
+                    b.Property<int?>("VeterinarianId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -613,8 +613,7 @@ namespace VeterinaryClinicSystem.Data.Migrations
                     b.HasOne("VeterinaryClinicSystem.Models.Veterinarian", "Veterinarian")
                         .WithMany()
                         .HasForeignKey("VeterinarianId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Pet");
 

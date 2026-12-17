@@ -1,21 +1,56 @@
-﻿@model IReadOnlyList<VeterinaryClinicSystem.DTOs.AppointmentDto>
+﻿
+@model IReadOnlyList<VeterinaryClinicSystem.DTOs.AppointmentDto>
 
 @{
-    ViewData["Title"] = "My Appointments";
+    ViewData["Title"] = "Appointments";
+
+    var isMember = User.IsInRole("Member");
+    var isAdmin = User.IsInRole("Admin");
+    var isVeterinarian = User.IsInRole("Veterinarian");
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>My Appointments</h1>
+    <h1>
+        @if (isAdmin)
+        {
+            <span>All Appointments</span>
+        }
+        else if (isVeterinarian)
+        {
+            <span>Assigned Appointments</span>
+        }
+        else
+        {
+            <span>My Appointments</span>
+        }
+    </h1>
 
-    <a asp-action="Create" class="btn btn-primary">
-        Book New Appointment
-    </a>
+    @if (isMember)
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            Book New Appointment
+        </a>
+    }
 </div>
 
-@if (Model.Count == 0)
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+@if (Model == null || Model.Count == 0)
 {
     <div class="alert alert-info">
-        You do not have any appointments yet.
+        No appointments found.
     </div>
 }
 else
@@ -31,6 +66,11 @@ else
                     <th>Duration</th>
                     <th>Price</th>
                     <th>Status</th>
+
+                    @if (isAdmin || isVeterinarian)
+                    {
+                        <th>Actions</th>
+                    }
                 </tr>
             </thead>
 
@@ -41,11 +81,15 @@ else
                         <td>@appointment.PetName</td>
                         <td>@appointment.ServiceName</td>
                         <td>@appointment.VeterinarianName</td>
+
                         <td>
                             @appointment.AppointmentDateTime.ToString("dd/MM/yyyy HH:mm")
                         </td>
+
                         <td>@appointment.DurationMinutes minutes</td>
+
                         <td>@appointment.Price.ToString("N2")</td>
+
                         <td>
                             @if (appointment.Status == "Pending")
                             {
@@ -70,6 +114,65 @@ else
                                 </span>
                             }
                         </td>
+
+                        @if (isAdmin || isVeterinarian)
+                        {
+                            <td>
+                                @if (appointment.Status == "Pending")
+                                {
+                                    <div class="d-flex gap-2">
+                                        <form asp-action="Approve"
+                                              method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id"
+                                                   value="@appointment.Id" />
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-success">
+                                                Approve
+                                            </button>
+                                        </form>
+
+                                        <form asp-action="Reject"
+                                              method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id"
+                                                   value="@appointment.Id" />
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-danger">
+                                                Reject
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                                else if (appointment.Status == "Approved")
+                                {
+                                    <form asp-action="Complete"
+                                          method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id"
+                                               value="@appointment.Id" />
+                                        <button type="submit"
+                                                class="btn btn-sm btn-primary">
+                                            Complete
+                                        </button>
+                                    </form>
+                                }
+                              
+                                else if (appointment.Status == "Completed")
+                                {
+                                    <a asp-action="AddExaminationNotes"
+                                       asp-route-id="@appointment.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Add Examination Notes
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No actions</span>
+                                }
+
+                            </td>
+                        }
                     </tr>
                 }
             </tbody>

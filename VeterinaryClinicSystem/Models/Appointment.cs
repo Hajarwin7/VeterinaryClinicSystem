@@ -15,9 +15,9 @@ public class Appointment
     public int ServiceId { get; set; }
     public Service Service { get; set; } = null!;
 
-    [Required]
-    public int VeterinarianId { get; set; }
-    public Veterinarian Veterinarian { get; set; } = null!;
+    // Veterinarian is optional for non-medical services.
+    public int? VeterinarianId { get; set; }
+    public Veterinarian? Veterinarian { get; set; }
 
     [Required]
     public DateTime AppointmentDateTime { get; set; }

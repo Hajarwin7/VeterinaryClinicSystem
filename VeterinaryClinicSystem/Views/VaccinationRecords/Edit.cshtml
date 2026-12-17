@@ -1,0 +1,123 @@
+﻿@model VeterinaryClinicSystem.ViewModels.VaccinationRecordFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Vaccination";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h4 class="mb-0">Edit Vaccination Record</h4>
+                </div>
+
+                <div class="card-body">
+                    <form asp-action="Edit" method="post">
+
+                        <input type="hidden"
+                               name="id"
+                               value="@(ViewData["RecordId"])" />
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="PetId" class="form-label">
+                                Pet
+                            </label>
+
+                            <select asp-for="PetId"
+                                    asp-items="ViewBag.Pets"
+                                    class="form-select">
+                                <option value="">Select a pet</option>
+                            </select>
+
+                            <span asp-validation-for="PetId"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="VaccineName"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="VaccineName"
+                                   class="form-control" />
+
+                            <span asp-validation-for="VaccineName"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="AdministeredDate"
+                                   class="form-label">
+                                Administered Date
+                            </label>
+
+                            <input asp-for="AdministeredDate"
+                                   type="date"
+                                   class="form-control" />
+
+                            <span asp-validation-for="AdministeredDate"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NextDoseDate"
+                                   class="form-label">
+                                Next Dose Date
+                            </label>
+
+                            <input asp-for="NextDoseDate"
+                                   type="date"
+                                   class="form-control" />
+
+                            <span asp-validation-for="NextDoseDate"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Notes"
+                                   class="form-label">
+                            </label>
+
+                            <textarea asp-for="Notes"
+                                      class="form-control"
+                                      rows="3">
+                            </textarea>
+
+                            <span asp-validation-for="Notes"
+                                  class="text-danger">
+                            </span>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Save Changes
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

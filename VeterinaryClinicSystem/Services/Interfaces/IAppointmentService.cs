@@ -17,6 +17,8 @@ public interface IAppointmentService
     Task<IReadOnlyList<AppointmentDto>> GetAppointmentsForOwnerAsync(
         string ownerId);
 
+    Task<IReadOnlyList<AppointmentDto>> GetAllAppointmentsAsync();
+
     Task<bool> ApproveAppointmentAsync(
         int appointmentId,
         string requestingUserId,
@@ -28,11 +30,9 @@ public interface IAppointmentService
         bool isAdmin);
 
     Task<bool> CompleteAppointmentAsync(
-    int appointmentId,
-    string requestingUserId,
-    bool isAdmin);
-
-
+        int appointmentId,
+        string requestingUserId,
+        bool isAdmin);
 
     Task<bool> AddExaminationNotesAsync(
         int appointmentId,
@@ -41,7 +41,11 @@ public interface IAppointmentService
         bool isAdmin);
 
     Task<IReadOnlyList<AppointmentDto>> GetAppointmentsForVeterinarianAsync(
-    string veterinarianUserId);
+        string veterinarianUserId);
+
     Task<AppointmentFormDataDto> GetAppointmentFormDataAsync(
-    string ownerId);
+        string ownerId);
+
+    Task<IReadOnlyList<LookupItemDto>> GetVeterinariansForServiceAsync(
+        int serviceId);
 }

@@ -1,0 +1,58 @@
+﻿@model VeterinaryClinicSystem.DTOs.AddExaminationNotesDto
+
+@{
+    ViewData["Title"] = "Examination Notes";
+    var appointment = ViewBag.Appointment;
+}
+
+<h2 class="mb-4">Add Examination Notes</h2>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">Appointment Information</h5>
+
+        <p><strong>Pet:</strong> @appointment.PetName</p>
+        <p><strong>Service:</strong> @appointment.ServiceName</p>
+        <p><strong>Veterinarian:</strong> @appointment.VeterinarianName</p>
+        <p><strong>Date:</strong> @appointment.AppointmentDateTime.ToString("dd/MM/yyyy HH:mm")</p>
+
+        <hr />
+
+        <form asp-action="AddExaminationNotes"
+              asp-route-id="@appointment.Id"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="ExaminationNotes"
+                       class="form-label">
+                    Examination Notes
+                </label>
+
+                <textarea asp-for="ExaminationNotes"
+                          class="form-control"
+                          rows="5"
+                          placeholder="Enter examination notes..."></textarea>
+
+                <span asp-validation-for="ExaminationNotes"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Notes
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Back
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

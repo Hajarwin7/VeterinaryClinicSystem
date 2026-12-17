@@ -9,6 +9,7 @@ using VeterinaryClinicSystem.ViewModels;
 
 namespace VeterinaryClinicSystem.Controllers;
 
+[Authorize]
 public class AppointmentController : Controller
 {
     private readonly IAppointmentService _appointmentService;
@@ -18,19 +19,39 @@ public class AppointmentController : Controller
         _appointmentService = appointmentService;
     }
 
-    // Displays appointments belonging to the current member.
-    [Authorize(Roles = "Member")]
+    // Displays appointments according to the current user's role.
     public async Task<IActionResult> Index()
     {
-        var ownerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        if (string.IsNullOrEmpty(ownerId))
+        if (string.IsNullOrEmpty(userId))
             return Unauthorized();
 
-        var appointments = await _appointmentService
-            .GetAppointmentsForOwnerAsync(ownerId);
+        if (User.IsInRole("Admin"))
+        {
+            var appointments = await _appointmentService
+                .GetAllAppointmentsAsync();
 
-        return View(appointments);
+            return View(appointments);
+        }
+
+        if (User.IsInRole("Veterinarian"))
+        {
+            var appointments = await _appointmentService
+                .GetAppointmentsForVeterinarianAsync(userId);
+
+            return View(appointments);
+        }
+
+        if (User.IsInRole("Member"))
+        {
+            var appointments = await _appointmentService
+                .GetAppointmentsForOwnerAsync(userId);
+
+            return View(appointments);
+        }
+
+        return Forbid();
     }
 
     // Displays the appointment creation form.
@@ -43,7 +64,10 @@ public class AppointmentController : Controller
         if (string.IsNullOrEmpty(ownerId))
             return Unauthorized();
 
-        var viewModel = new CreateAppointmentViewModel();
+        var viewModel = new CreateAppointmentViewModel
+        {
+            AppointmentDateTime = DateTime.Now.AddMinutes(1)
+        };
 
         await PopulateAppointmentFormAsync(viewModel, ownerId);
 
@@ -54,7 +78,8 @@ public class AppointmentController : Controller
     [Authorize(Roles = "Member")]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(CreateAppointmentViewModel viewModel)
+    public async Task<IActionResult> Create(
+        CreateAppointmentViewModel viewModel)
     {
         var ownerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -82,7 +107,7 @@ public class AppointmentController : Controller
             TempData["SuccessMessage"] =
                 "Your appointment request has been submitted successfully.";
 
-            return RedirectToAction(nameof(Create));
+            return RedirectToAction(nameof(Index));
         }
         catch (InvalidOperationException ex)
         {
@@ -92,6 +117,158 @@ public class AppointmentController : Controller
 
             return View(viewModel);
         }
+    }
+
+    // Gets active veterinarians who offer the selected service.
+    [Authorize(Roles = "Member")]
+    [HttpGet]
+    public async Task<IActionResult> GetVeterinariansForService(int serviceId)
+    {
+        if (serviceId <= 0)
+            return BadRequest();
+
+        var veterinarians = await _appointmentService
+            .GetVeterinariansForServiceAsync(serviceId);
+
+        return Json(veterinarians.Select(v => new
+        {
+            id = v.Id,
+            name = v.Name
+        }));
+    }
+
+    // Approves a pending appointment.
+    [Authorize(Roles = "Admin,Veterinarian")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Approve(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var isAdmin = User.IsInRole("Admin");
+
+        var result = await _appointmentService
+            .ApproveAppointmentAsync(id, userId, isAdmin);
+
+        TempData[result ? "SuccessMessage" : "ErrorMessage"] =
+            result
+                ? "Appointment approved successfully."
+                : "The appointment could not be approved.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Rejects a pending appointment.
+    [Authorize(Roles = "Admin,Veterinarian")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Reject(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var isAdmin = User.IsInRole("Admin");
+
+        var result = await _appointmentService
+            .RejectAppointmentAsync(id, userId, isAdmin);
+
+        TempData[result ? "SuccessMessage" : "ErrorMessage"] =
+            result
+                ? "Appointment rejected successfully."
+                : "The appointment could not be rejected.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Marks an approved appointment as completed.
+    [Authorize(Roles = "Admin,Veterinarian")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Complete(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var isAdmin = User.IsInRole("Admin");
+
+        var result = await _appointmentService
+            .CompleteAppointmentAsync(id, userId, isAdmin);
+
+        TempData[result ? "SuccessMessage" : "ErrorMessage"] =
+            result
+                ? "Appointment marked as completed."
+                : "The appointment could not be completed.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Displays the examination notes form.
+    [Authorize(Roles = "Admin,Veterinarian")]
+    [HttpGet]
+    public async Task<IActionResult> AddExaminationNotes(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var isAdmin = User.IsInRole("Admin");
+
+        var appointment = await _appointmentService
+            .GetAppointmentByIdAsync(id, userId, isAdmin);
+
+        if (appointment == null || appointment.Status != "Completed")
+            return NotFound();
+
+        ViewBag.Appointment = appointment;
+
+        return View(new AddExaminationNotesDto());
+    }
+
+    // Saves examination notes for a completed appointment.
+    [Authorize(Roles = "Admin,Veterinarian")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddExaminationNotes(
+        int id,
+        AddExaminationNotesDto dto)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var isAdmin = User.IsInRole("Admin");
+
+        if (!ModelState.IsValid)
+        {
+            var appointment = await _appointmentService
+                .GetAppointmentByIdAsync(id, userId, isAdmin);
+
+            if (appointment == null || appointment.Status != "Completed")
+                return NotFound();
+
+            ViewBag.Appointment = appointment;
+            return View(dto);
+        }
+
+        var result = await _appointmentService
+            .AddExaminationNotesAsync(id, dto, userId, isAdmin);
+
+        if (!result)
+            return NotFound();
+
+        TempData["SuccessMessage"] =
+            "Examination notes saved successfully.";
+
+        return RedirectToAction(nameof(Index));
     }
 
     // Loads the dropdown lists used by the appointment form.
@@ -113,6 +290,11 @@ public class AppointmentController : Controller
             Value = s.Id.ToString(),
             Text = s.Name
         }).ToList();
+
+        viewModel.ServiceCategories = formData.Services.ToDictionary(
+            s => s.Id,
+            s => s.Category?.ToString() ?? string.Empty
+        );
 
         viewModel.Veterinarians = formData.Veterinarians.Select(v => new SelectListItem
         {
