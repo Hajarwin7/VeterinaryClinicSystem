@@ -121,6 +121,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+// Map REST API controllers
+app.MapControllers();
+
 
 app.MapControllerRoute(
     name: "default",
