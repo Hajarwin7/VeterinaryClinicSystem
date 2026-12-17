@@ -1,0 +1,154 @@
+﻿
+@model VeterinaryClinicSystem.ViewModels.CreateAppointmentViewModel
+
+@{
+    ViewData["Title"] = "Edit Appointment";
+
+    var minAppointmentDateTime =
+        DateTime.Now.AddMinutes(1).ToString("yyyy-MM-ddTHH:mm");
+
+    var selectedVeterinarianId =
+        Model.VeterinarianId?.ToString() ?? string.Empty;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+
+                    <h2 class="mb-2">Edit Appointment</h2>
+
+                    <p class="text-muted mb-4">
+                        Update your pet, service, veterinarian, or appointment date and time.
+                    </p>
+
+                    <form asp-controller="Appointment"
+                          asp-action="Edit"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger"
+                             role="alert"></div>
+
+                        <!-- Pet -->
+                        <div class="mb-3">
+                            <label asp-for="PetId" class="form-label">
+                                Select Pet
+                            </label>
+
+                            <select asp-for="PetId"
+                                    asp-items="Model.Pets"
+                                    class="form-select">
+                                <option value="0">-- Select a Pet --</option>
+                            </select>
+
+                            <span asp-validation-for="PetId"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <!-- Service -->
+                        <div class="mb-3">
+                            <label asp-for="ServiceId" class="form-label">
+                                Select Service
+                            </label>
+
+                            <select asp-for="ServiceId"
+                                    class="form-select"
+                                    id="ServiceId"
+                                    data-veterinarian-url="@Url.Action("GetVeterinariansForService", "Appointment")">
+
+                                <option value="0">-- Select a Service --</option>
+
+                                @foreach (var service in Model.Services)
+                                {
+                                    var serviceId = Convert.ToInt32(service.Value);
+
+                                    var category = Model.ServiceCategories.ContainsKey(serviceId)
+                                        ? Model.ServiceCategories[serviceId]
+                                        : string.Empty;
+
+                                    <option value="@serviceId"
+                                            data-category="@category">
+                                        @service.Text
+                                    </option>
+                                }
+                            </select>
+
+                            <span asp-validation-for="ServiceId"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <!-- Veterinarian -->
+                        <div class="mb-3"
+                             id="veterinarianContainer"
+                             style="display: none;">
+
+                            <label asp-for="VeterinarianId" class="form-label">
+                                Select Veterinarian
+                            </label>
+
+                            <select asp-for="VeterinarianId"
+                                    class="form-select"
+                                    id="VeterinarianId"
+                                    data-selected-value="@selectedVeterinarianId">
+
+                                <option value="">
+                                    -- Select a Veterinarian --
+                                </option>
+                            </select>
+
+                            <span asp-validation-for="VeterinarianId"
+                                  class="text-danger"></span>
+
+                            <div id="veterinarianMessage"
+                                 class="form-text"></div>
+                        </div>
+
+                        <!-- Appointment Date and Time -->
+                        <div class="mb-4">
+                            <label asp-for="AppointmentDateTime"
+                                   class="form-label">
+                                Appointment Date and Time
+                            </label>
+
+                            <input asp-for="AppointmentDateTime"
+                                   type="datetime-local"
+                                   asp-format="{0:yyyy-MM-ddTHH:mm}"
+                                   min="@minAppointmentDateTime"
+                                   class="form-control" />
+
+                            <span asp-validation-for="AppointmentDateTime"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                Save Changes
+                            </button>
+
+                            <a asp-controller="Appointment"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/appointment-create.js"
+            asp-append-version="true"></script>
+}

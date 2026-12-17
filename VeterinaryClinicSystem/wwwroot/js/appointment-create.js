@@ -20,12 +20,14 @@ document.addEventListener("DOMContentLoaded", function () {
     const veterinarianMessage =
         document.getElementById("veterinarianMessage");
 
-    // Check that all required elements exist.
+    const form = serviceSelect?.closest("form");
+
     if (
         !serviceSelect ||
         !veterinarianSelect ||
         !veterinarianContainer ||
-        !veterinarianMessage
+        !veterinarianMessage ||
+        !form
     ) {
         return;
     }
@@ -37,6 +39,8 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
+    let veterinariansLoaded = true;
+
     async function loadVeterinarians(selectedId = "") {
 
         const selectedOption = serviceSelect.selectedOptions[0];
@@ -47,13 +51,11 @@ document.addEventListener("DOMContentLoaded", function () {
             ? selectedOption.dataset.category
             : "";
 
-        // Reset veterinarian options.
         veterinarianSelect.innerHTML =
             '<option value="">-- Select a Veterinarian --</option>';
 
         veterinarianSelect.value = "";
 
-        // Veterinarian is required only for Medical services.
         if (category !== "Medical" || !serviceId || serviceId === "0") {
 
             veterinarianContainer.style.display = "none";
@@ -61,13 +63,16 @@ document.addEventListener("DOMContentLoaded", function () {
             veterinarianSelect.disabled = false;
             veterinarianMessage.textContent = "";
 
+            veterinariansLoaded = true;
+
             return;
         }
 
-        // Show veterinarian selection for Medical services.
         veterinarianContainer.style.display = "block";
         veterinarianSelect.required = true;
         veterinarianSelect.disabled = true;
+
+        veterinariansLoaded = false;
 
         veterinarianMessage.textContent =
             "Loading veterinarians...";
@@ -89,10 +94,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 throw new Error("Invalid veterinarian data.");
             }
 
-            // Add available veterinarians to the dropdown.
-            for (let i = 0; i < veterinarians.length; i++) {
-
-                const veterinarian = veterinarians[i];
+            for (const veterinarian of veterinarians) {
 
                 const option = document.createElement("option");
 
@@ -102,10 +104,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 veterinarianSelect.appendChild(option);
             }
 
-            // Restore the previously selected veterinarian.
             if (selectedId) {
                 veterinarianSelect.value = selectedId;
             }
+
+            veterinariansLoaded = true;
 
             veterinarianMessage.textContent =
                 veterinarians.length === 0
@@ -116,6 +119,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             console.error(error);
 
+            veterinariansLoaded = false;
+
             veterinarianMessage.textContent =
                 "Unable to load veterinarians. Please try again.";
 
@@ -125,12 +130,32 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Reload veterinarians when the selected service changes.
     serviceSelect.addEventListener("change", function () {
         loadVeterinarians();
     });
 
-    // Restore the previous selection after validation errors.
+    form.addEventListener("submit", function (event) {
+
+        const selectedOption = serviceSelect.selectedOptions[0];
+
+        const category = selectedOption
+            ? selectedOption.dataset.category
+            : "";
+
+        if (
+            category === "Medical" &&
+            (
+                !veterinariansLoaded ||
+                !veterinarianSelect.value
+            )
+        ) {
+            event.preventDefault();
+
+            veterinarianMessage.textContent =
+                "Please wait for the veterinarian list to load and select a veterinarian.";
+        }
+    });
+
     loadVeterinarians(
         veterinarianSelect.dataset.selectedValue || ""
     );

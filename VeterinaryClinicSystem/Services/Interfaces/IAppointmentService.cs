@@ -48,4 +48,24 @@ public interface IAppointmentService
 
     Task<IReadOnlyList<LookupItemDto>> GetVeterinariansForServiceAsync(
         int serviceId);
+
+    Task<bool> UpdateAppointmentAsync(
+        int appointmentId,
+        CreateAppointmentDto dto,
+        string ownerId);
+
+    Task<bool> CancelAppointmentAsync(
+        int appointmentId,
+        string requestingUserId,
+        bool isAdmin);
+
+    Task<bool> ReviewCancellationRequestAsync(
+      int appointmentId,
+      bool approve,
+      string requestingUserId,
+      bool isAdmin);
+
+    Task<CreateAppointmentDto?> GetAppointmentForEditAsync(
+    int appointmentId,
+    string ownerId);
 }

@@ -196,16 +196,17 @@ public class AppointmentService : IAppointmentService
         // Prevent overlapping appointments for the same pet
         // or the same veterinarian.
         var hasConflict = await _context.Appointments
-            .AnyAsync(a =>
-                a.Status != "Rejected" &&
-                a.AppointmentDateTime < appointmentEnd &&
-                a.AppointmentDateTime.AddMinutes(
-                    a.DurationMinutes) > appointmentStart &&
-                (
-                    a.PetId == pet.Id ||
-                    (veterinarianId.HasValue &&
-                     a.VeterinarianId == veterinarianId)
-                ));
+      .AnyAsync(a =>
+          a.Status != "Rejected" &&
+          a.Status != "Cancelled" &&
+          a.AppointmentDateTime < appointmentEnd &&
+          a.AppointmentDateTime.AddMinutes(
+              a.DurationMinutes) > appointmentStart &&
+          (
+              a.PetId == pet.Id ||
+              (veterinarianId.HasValue &&
+               a.VeterinarianId == veterinarianId)
+          ));
 
         if (hasConflict)
         {
@@ -420,6 +421,165 @@ public class AppointmentService : IAppointmentService
         return true;
     }
 
+
+    // Updates a pending appointment after rechecking ownership and availability.
+    public async Task<bool> UpdateAppointmentAsync(
+        int appointmentId,
+        CreateAppointmentDto dto,
+        string ownerId)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Pet)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment == null ||
+            appointment.Pet.OwnerId != ownerId ||
+            appointment.Status != "Pending")
+        {
+            return false;
+        }
+
+        if (dto.AppointmentDateTime <= DateTime.Now)
+        {
+            throw new InvalidOperationException(
+                "Appointment date must be in the future.");
+        }
+
+        var pet = await _context.Pets
+            .FirstOrDefaultAsync(p =>
+                p.Id == dto.PetId &&
+                p.OwnerId == ownerId);
+
+        if (pet == null)
+        {
+            throw new InvalidOperationException(
+                "Pet not found or does not belong to this owner.");
+        }
+
+        var service = await _context.Services
+            .FirstOrDefaultAsync(s =>
+                s.Id == dto.ServiceId &&
+                s.IsActive);
+
+        if (service == null)
+        {
+            throw new InvalidOperationException(
+                "Service not found or is inactive.");
+        }
+
+        Veterinarian? veterinarian = null;
+
+        // A veterinarian is required only for Medical services.
+        if (service.Category == ServiceCategory.Medical)
+        {
+            if (!dto.VeterinarianId.HasValue)
+            {
+                throw new InvalidOperationException(
+                    "Please select a veterinarian for this medical service.");
+            }
+
+            veterinarian = await _context.Veterinarians
+                .FirstOrDefaultAsync(v =>
+                    v.Id == dto.VeterinarianId.Value &&
+                    v.IsActive);
+
+            if (veterinarian == null)
+            {
+                throw new InvalidOperationException(
+                    "Veterinarian not found or is inactive.");
+            }
+
+            var offersService = await _context.VeterinarianServices
+                .AnyAsync(vs =>
+                    vs.VeterinarianId == veterinarian.Id &&
+                    vs.ServiceId == service.Id &&
+                    vs.Service.IsActive);
+
+            if (!offersService)
+            {
+                throw new InvalidOperationException(
+                    "The veterinarian does not offer this service.");
+            }
+        }
+
+
+        int? veterinarianId = veterinarian?.Id;
+
+        var appointmentStart = dto.AppointmentDateTime;
+        var appointmentEnd = appointmentStart.AddMinutes(
+            service.DurationMinutes);
+
+        var dayOfWeek = appointmentStart.DayOfWeek;
+        var startTime = TimeOnly.FromDateTime(appointmentStart);
+        var endTime = TimeOnly.FromDateTime(appointmentEnd);
+
+        // Check clinic working hours.
+        var clinicIsOpen = await _context.ClinicWorkingHours
+            .AnyAsync(h =>
+                h.DayOfWeek == dayOfWeek &&
+                h.IsActive &&
+                h.StartTime <= startTime &&
+                h.EndTime >= endTime);
+
+        if (!clinicIsOpen)
+        {
+            throw new InvalidOperationException(
+                "The appointment is outside clinic working hours.");
+        }
+
+        // Check veterinarian availability for Medical services.
+        if (veterinarianId.HasValue)
+        {
+            var veterinarianIsAvailable =
+                await _context.VeterinarianAvailabilities
+                    .AnyAsync(a =>
+                        a.VeterinarianId == veterinarianId.Value &&
+                        a.DayOfWeek == dayOfWeek &&
+                        a.IsActive &&
+                        a.StartTime <= startTime &&
+                        a.EndTime >= endTime);
+
+            if (!veterinarianIsAvailable)
+            {
+                throw new InvalidOperationException(
+                    "The veterinarian is not available at this time.");
+            }
+        }
+
+        // Exclude the current appointment from the conflict check.
+        var hasConflict = await _context.Appointments
+            .AnyAsync(a =>
+                a.Id != appointmentId &&
+                a.Status != "Rejected" &&
+                a.Status != "Cancelled" &&
+                a.AppointmentDateTime < appointmentEnd &&
+                a.AppointmentDateTime.AddMinutes(
+                    a.DurationMinutes) > appointmentStart &&
+                (
+                    a.PetId == pet.Id ||
+                    (veterinarianId.HasValue &&
+                     a.VeterinarianId == veterinarianId)
+                ));
+
+        if (hasConflict)
+        {
+            throw new InvalidOperationException(
+                "The selected time conflicts with an existing appointment for this veterinarian or pet.");
+        }
+
+        // Update appointment details using database values.
+        appointment.PetId = pet.Id;
+        appointment.ServiceId = service.Id;
+        appointment.VeterinarianId = veterinarianId;
+        appointment.AppointmentDateTime = appointmentStart;
+        appointment.DurationMinutes = service.DurationMinutes;
+        appointment.Price = service.Price;
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
     // Adds examination notes after a completed medical appointment.
     public async Task<bool> AddExaminationNotesAsync(
         int appointmentId,
@@ -464,6 +624,101 @@ public class AppointmentService : IAppointmentService
 
         return true;
     }
+
+    public async Task<bool> CancelAppointmentAsync(
+        int appointmentId,
+        string requestingUserId,
+        bool isAdmin)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Pet)
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment == null)
+        {
+            return false;
+        }
+
+        // Members can only manage appointments for their own pets.
+        if (!isAdmin && appointment.Pet.OwnerId != requestingUserId)
+        {
+            return false;
+        }
+
+        if (appointment.Status == "Pending")
+        {
+            appointment.Status = "Cancelled";
+        }
+        else if (appointment.Status == "Approved")
+        {
+            appointment.Status = isAdmin
+                ? "Cancelled"
+                : "CancellationRequested";
+        }
+        else
+        {
+            return false;
+        }
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
+
+    public async Task<bool> ReviewCancellationRequestAsync(
+        int appointmentId,
+        bool approve,
+        string requestingUserId,
+        bool isAdmin)
+    {
+        if (!isAdmin)
+        {
+            return false;
+        }
+
+        var appointment = await _context.Appointments
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment == null ||
+            appointment.Status != "CancellationRequested")
+        {
+            return false;
+        }
+
+        appointment.Status = approve
+            ? "Cancelled"
+            : "Approved";
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
+
+    public async Task<CreateAppointmentDto?> GetAppointmentForEditAsync(
+        int appointmentId,
+        string ownerId)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Pet)
+            .FirstOrDefaultAsync(a =>
+                a.Id == appointmentId &&
+                a.Pet.OwnerId == ownerId &&
+                a.Status == "Pending");
+
+        if (appointment == null)
+            return null;
+
+        return new CreateAppointmentDto
+        {
+            PetId = appointment.PetId,
+            ServiceId = appointment.ServiceId,
+            VeterinarianId = appointment.VeterinarianId,
+            AppointmentDateTime = appointment.AppointmentDateTime
+        };
+    }
+
 
     // Maps an appointment and its related data to AppointmentDto.
     private static AppointmentDto MapToDto(

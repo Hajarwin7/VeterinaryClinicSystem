@@ -119,6 +119,85 @@ public class AppointmentController : Controller
         }
     }
 
+    // Displays the edit form for a pending appointment.
+    [Authorize(Roles = "Member")]
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var ownerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(ownerId))
+            return Unauthorized();
+
+        var appointment = await _appointmentService
+            .GetAppointmentForEditAsync(id, ownerId);
+
+        if (appointment == null)
+            return NotFound();
+
+        var viewModel = new CreateAppointmentViewModel
+        {
+            PetId = appointment.PetId,
+            ServiceId = appointment.ServiceId,
+            VeterinarianId = appointment.VeterinarianId,
+            AppointmentDateTime = appointment.AppointmentDateTime
+        };
+
+        await PopulateAppointmentFormAsync(viewModel, ownerId);
+
+        return View(viewModel);
+    }
+
+    // Updates a pending appointment.
+    [Authorize(Roles = "Member")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(
+        int id,
+        CreateAppointmentViewModel viewModel)
+    {
+        var ownerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(ownerId))
+            return Unauthorized();
+
+        if (!ModelState.IsValid)
+        {
+            await PopulateAppointmentFormAsync(viewModel, ownerId);
+            return View(viewModel);
+        }
+
+        var dto = new CreateAppointmentDto
+        {
+            PetId = viewModel.PetId,
+            ServiceId = viewModel.ServiceId,
+            VeterinarianId = viewModel.VeterinarianId,
+            AppointmentDateTime = viewModel.AppointmentDateTime
+        };
+
+        try
+        {
+            var result = await _appointmentService
+                .UpdateAppointmentAsync(id, dto, ownerId);
+
+            if (!result)
+                return NotFound();
+
+            TempData["SuccessMessage"] =
+                "Appointment updated successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+        catch (InvalidOperationException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+
+            await PopulateAppointmentFormAsync(viewModel, ownerId);
+
+            return View(viewModel);
+        }
+    }
+
     // Gets active veterinarians who offer the selected service.
     [Authorize(Roles = "Member")]
     [HttpGet]
@@ -267,6 +346,58 @@ public class AppointmentController : Controller
 
         TempData["SuccessMessage"] =
             "Examination notes saved successfully.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Cancels a pending appointment or requests cancellation of an approved appointment.
+    [Authorize(Roles = "Member,Admin")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var isAdmin = User.IsInRole("Admin");
+
+        var result = await _appointmentService
+            .CancelAppointmentAsync(id, userId, isAdmin);
+
+        TempData[result ? "SuccessMessage" : "ErrorMessage"] =
+            result
+                ? (isAdmin
+                    ? "Appointment cancelled successfully."
+                    : "Your cancellation request has been submitted.")
+                : "The appointment could not be cancelled.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Approves or rejects a cancellation request.
+    [Authorize(Roles = "Admin")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ReviewCancellationRequest(
+        int id,
+        bool approve)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var result = await _appointmentService
+            .ReviewCancellationRequestAsync(id, approve, userId, true);
+
+        TempData[result ? "SuccessMessage" : "ErrorMessage"] =
+            result
+                ? (approve
+                    ? "Cancellation request approved."
+                    : "Cancellation request rejected.")
+                : "The cancellation request could not be processed.";
 
         return RedirectToAction(nameof(Index));
     }
