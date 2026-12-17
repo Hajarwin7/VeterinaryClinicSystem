@@ -47,6 +47,17 @@
                             </a>
                         </li>
 
+                        @if (User.IsInRole("Member"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Pets"
+                                   asp-action="Index">
+                                    My Pets
+                                </a>
+                            </li>
+                        }
+
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">

@@ -36,6 +36,7 @@ builder.Services.AddScoped<ISpecialtyCatalogService, SpecialtyCatalogService>();
 builder.Services.AddScoped<IVeterinarianManagementService, VeterinarianManagementService>();
 builder.Services.AddScoped<IVeterinarianAvailabilityService, VeterinarianAvailabilityService>();
 builder.Services.AddScoped<IClinicWorkingHoursService, ClinicWorkingHoursService>();
+builder.Services.AddScoped<IPetManagementService, PetManagementService>();
 var app = builder.Build();
 
 
