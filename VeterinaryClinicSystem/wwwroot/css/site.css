@@ -102,3 +102,43 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Footer Contact Section */
+.footer-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-left: auto;
+}
+
+    .footer-contact strong {
+        color: var(--forest);
+        font-size: 13px;
+        letter-spacing: 1px;
+    }
+
+.gmail-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--forest);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .gmail-link:hover {
+        color: var(--terracotta);
+    }
+
+    .gmail-link span {
+        color: var(--terracotta);
+        font-size: 20px;
+    }
+
+@media (max-width: 767.98px) {
+    .footer-contact {
+        margin-left: 0;
+        width: 100%;
+    }
+}

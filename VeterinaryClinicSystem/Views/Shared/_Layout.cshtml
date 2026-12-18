@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#173f35" />
     <title>@pageTitle · Miniri Vet Clinic</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -89,15 +89,35 @@
     </div>
     @RenderBody()
 </main>
-<footer class="site-footer">
-    <div class="container footer-inner">
-        <a class="brand-lockup footer-brand" asp-controller="Home" asp-action="Index">
-            <span class="brand-mark">m</span><span class="brand-copy"><strong>miniri</strong><small>VET CLINIC</small></span>
-        </a>
-        <p>Thoughtful care for every paw, whisker and wag.</p>
-        <span>© @DateTime.Now.Year Miniri Vet Clinic</span>
-    </div>
-</footer>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-inner">
+                <a class="brand-lockup footer-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark">m</span>
+                    <span class="brand-copy">
+                        <strong>miniri</strong>
+                        <small>VET CLINIC</small>
+                    </span>
+                </a>
+
+                <p>Thoughtful care for every paw, whisker and wag.</p>
+
+                <div class="footer-contact">
+                    <a href="https://mail.google.com/"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="gmail-link">
+                        <span aria-hidden="true">✉</span>
+                        Contact us via Gmail
+                    </a>
+                </div>
+
+                <span>© 2026 Miniri Vet Clinic</span>
+            </div>
+        </div>
+    </footer>
+
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
