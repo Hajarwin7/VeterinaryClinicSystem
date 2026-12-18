@@ -52,6 +52,11 @@ public class VaccinationTools
 
         if (matchingPets.Count == 0)
             return "No pet with this name was found in your account.";
+        if (matchingPets.Count > 1)
+        {
+            return "Multiple pets with this name were found. " +
+                   "Please use a more specific pet name.";
+        }
 
         var records = await _vaccinationService.GetByOwnerAsync(ownerId);
 

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Security.Claims;
 using VeterinaryClinicSystem.DTOs;
+using VeterinaryClinicSystem.Exceptions;
 using VeterinaryClinicSystem.Services.Interfaces;
 using VeterinaryClinicSystem.ViewModels;
 
@@ -109,12 +110,22 @@ public class AppointmentController : Controller
 
             return RedirectToAction(nameof(Index));
         }
+        catch (NotFoundException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            await PopulateAppointmentFormAsync(viewModel, ownerId);
+            return View(viewModel);
+        }
+        catch (ConflictException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            await PopulateAppointmentFormAsync(viewModel, ownerId);
+            return View(viewModel);
+        }
         catch (InvalidOperationException ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
-
             await PopulateAppointmentFormAsync(viewModel, ownerId);
-
             return View(viewModel);
         }
     }
@@ -188,12 +199,22 @@ public class AppointmentController : Controller
 
             return RedirectToAction(nameof(Index));
         }
+        catch (NotFoundException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            await PopulateAppointmentFormAsync(viewModel, ownerId);
+            return View(viewModel);
+        }
+        catch (ConflictException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            await PopulateAppointmentFormAsync(viewModel, ownerId);
+            return View(viewModel);
+        }
         catch (InvalidOperationException ex)
         {
             ModelState.AddModelError(string.Empty, ex.Message);
-
             await PopulateAppointmentFormAsync(viewModel, ownerId);
-
             return View(viewModel);
         }
     }
@@ -214,6 +235,24 @@ public class AppointmentController : Controller
             id = v.Id,
             name = v.Name
         }));
+    }
+    // Gets available appointment slots for the selected service and date.
+    [Authorize(Roles = "Member")]
+    [HttpGet]
+    public async Task<IActionResult> GetAvailableSlots(
+        int serviceId,
+        DateOnly date)
+    {
+        if (serviceId <= 0)
+            return BadRequest();
+
+        if (date < DateOnly.FromDateTime(DateTime.Today))
+            return BadRequest("The selected date cannot be in the past.");
+
+        var slots = await _appointmentService
+            .GetAvailableSlotsAsync(serviceId, date);
+
+        return Json(slots);
     }
 
     // Approves a pending appointment.

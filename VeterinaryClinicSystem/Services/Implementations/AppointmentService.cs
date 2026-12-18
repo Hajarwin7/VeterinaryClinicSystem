@@ -429,18 +429,16 @@ public class AppointmentService : IAppointmentService
                 a.AppointmentDateTime < appointmentEnd &&
                 a.AppointmentDateTime.AddMinutes(a.DurationMinutes) > appointmentStart &&
                 (
+                    // The same pet cannot have overlapping appointments.
+                    a.PetId == pet.Id ||
+
                     // Grooming appointments share the same grooming resource.
                     (service.Category == ServiceCategory.Grooming &&
-                     a.Service.Category == ServiceCategory.Grooming)
-                    ||
-                    // Medical appointments must not overlap
-                    // for the same pet or veterinarian.
-                    (service.Category != ServiceCategory.Grooming &&
-                     (
-                         a.PetId == pet.Id ||
-                         (veterinarianId.HasValue &&
-                          a.VeterinarianId == veterinarianId)
-                     ))
+                     a.Service.Category == ServiceCategory.Grooming) ||
+
+                    // The same veterinarian cannot have overlapping appointments.
+                    (veterinarianId.HasValue &&
+                     a.VeterinarianId == veterinarianId.Value)
                 ));
 
 
@@ -858,7 +856,6 @@ public class AppointmentService : IAppointmentService
                     "The veterinarian is not available at this time.");
             }
         }
-
         // Exclude the current appointment from the conflict check.
         var hasConflict = await _context.Appointments
             .AnyAsync(a =>
@@ -868,18 +865,16 @@ public class AppointmentService : IAppointmentService
                 a.AppointmentDateTime < appointmentEnd &&
                 a.AppointmentDateTime.AddMinutes(a.DurationMinutes) > appointmentStart &&
                 (
+                    // The same pet cannot have overlapping appointments.
+                    a.PetId == pet.Id ||
+
                     // Grooming appointments share the same grooming resource.
                     (service.Category == ServiceCategory.Grooming &&
-                     a.Service.Category == ServiceCategory.Grooming)
-                    ||
-                    // Medical appointments must not overlap
-                    // for the same pet or veterinarian.
-                    (service.Category != ServiceCategory.Grooming &&
-                     (
-                         a.PetId == pet.Id ||
-                         (veterinarianId.HasValue &&
-                          a.VeterinarianId == veterinarianId)
-                     ))
+                     a.Service.Category == ServiceCategory.Grooming) ||
+
+                    // The same veterinarian cannot have overlapping appointments.
+                    (veterinarianId.HasValue &&
+                     a.VeterinarianId == veterinarianId.Value)
                 ));
 
 

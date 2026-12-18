@@ -4,6 +4,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using ModelContextProtocol.Server;
 using VeterinaryClinicSystem.DTOs;
+using VeterinaryClinicSystem.Exceptions;
 using VeterinaryClinicSystem.Services.Interfaces;
 
 namespace VeterinaryClinicSystem.Mcp.Tools;
@@ -69,6 +70,14 @@ public class AppointmentTools
                 $"Veterinarian: {appointment.VeterinarianName}\n" +
                 $"Date: {appointment.AppointmentDateTime:yyyy-MM-dd HH:mm}\n" +
                 $"Status: {appointment.Status}";
+        }
+        catch (NotFoundException ex)
+        {
+            return $"Appointment could not be created: {ex.Message}";
+        }
+        catch (ConflictException ex)
+        {
+            return $"Appointment could not be created: {ex.Message}";
         }
         catch (InvalidOperationException ex)
         {

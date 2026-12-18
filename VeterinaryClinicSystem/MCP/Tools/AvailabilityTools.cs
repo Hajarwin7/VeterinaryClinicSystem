@@ -29,6 +29,8 @@ public class AvailabilityTools
     {
         if (serviceId <= 0)
             return "Please provide a valid service ID.";
+        if (date < DateOnly.FromDateTime(DateTime.Today))
+            return "The requested date cannot be in the past.";
 
         var slots = await _appointmentService.GetAvailableSlotsAsync(
             serviceId,
