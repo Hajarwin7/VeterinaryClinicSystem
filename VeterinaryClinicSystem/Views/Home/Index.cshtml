@@ -1,8 +1,89 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Care that feels like home";
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero-section">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> A little more love in every visit</span>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <h1>Welcome back<span class="heading-accent">.</span><br />Let’s keep tails wagging.</h1>
+                <p class="hero-lead">Your pet’s wellbeing is our priority. Pick up where you left off and find the care you need.</p>
+            }
+            else
+            {
+                <h1>Healthy pets.<br /><span class="heading-accent">Happy hearts.</span></h1>
+                <p class="hero-lead">Gentle, thoughtful veterinary care for the companions who make your life brighter. We’re here for every stage of their journey.</p>
+            }
+            <div class="hero-actions">
+                @if (User.IsInRole("Member"))
+                {
+                    <a class="btn btn-brand btn-lg" asp-controller="Appointment" asp-action="Create">Book an appointment <span aria-hidden="true">→</span></a>
+                    <a class="btn btn-soft btn-lg" asp-controller="Pets" asp-action="Index">View my pets</a>
+                }
+                else if (User.IsInRole("Veterinarian"))
+                {
+                    <a class="btn btn-brand btn-lg" asp-controller="Appointment" asp-action="Index">View appointments <span aria-hidden="true">→</span></a>
+                    <a class="btn btn-soft btn-lg" asp-controller="VaccinationRecords" asp-action="Index">Vaccination records</a>
+                }
+                else if (User.IsInRole("Admin"))
+                {
+                    <a class="btn btn-brand btn-lg" asp-controller="Appointment" asp-action="Index">Manage appointments <span aria-hidden="true">→</span></a>
+                    <a class="btn btn-soft btn-lg" asp-controller="Services" asp-action="Index">Clinic services</a>
+                }
+                else
+                {
+                    <a class="btn btn-brand btn-lg" asp-area="Identity" asp-page="/Account/Register">Join our family <span aria-hidden="true">→</span></a>
+                    <a class="btn btn-soft btn-lg" asp-area="Identity" asp-page="/Account/Login">I have an account</a>
+                }
+            </div>
+            <div class="hero-trust"><span class="trust-icon">✦</span><span>Kind people. Careful medicine. Happier pets.</span></div>
+        </div>
+        <div class="hero-art" aria-label="Illustration of a happy dog and cat">
+            <div class="art-blob"></div>
+            <div class="art-sun"></div>
+            <div class="art-label label-top">Pawsitive care</div>
+            <div class="pet-illustration">
+                <div class="pet-cat"><span class="cat-ear left"></span><span class="cat-ear right"></span><span class="cat-face"><i class="eye eye-left"></i><i class="eye eye-right"></i><i class="nose"></i><i class="whisker w1"></i><i class="whisker w2"></i></span></div>
+                <div class="pet-dog"><span class="dog-ear left"></span><span class="dog-ear right"></span><span class="dog-face"><i class="dog-eye eye-left"></i><i class="dog-eye eye-right"></i><i class="dog-muzzle"></i><i class="dog-nose"></i></span></div>
+            </div>
+            <div class="art-label label-bottom"><span>♡</span> Loved like family</div>
+            <span class="floating-star star-one">✳</span><span class="floating-star star-two">✦</span><span class="floating-paw">🐾</span>
+        </div>
+    </div>
+</section>
+<section class="container quick-section">
+    <div class="section-heading">
+        <div><span class="eyebrow">HERE WHEN YOU NEED US</span><h2>Care, made simple.</h2></div>
+        <p>Everything you need to look after your best friend, all in one friendly place.</p>
+    </div>
+    <div class="quick-grid">
+        @if (User.IsInRole("Member"))
+        {
+            <a class="quick-card" asp-controller="Pets" asp-action="Index"><span class="quick-icon icon-peach">♡</span><span class="quick-title">My pets</span><span class="quick-desc">Keep your companions’ details close.</span><span class="quick-arrow">→</span></a>
+            <a class="quick-card" asp-controller="Appointment" asp-action="Index"><span class="quick-icon icon-green">＋</span><span class="quick-title">Appointments</span><span class="quick-desc">Book a visit and follow its status.</span><span class="quick-arrow">→</span></a>
+            <a class="quick-card" asp-controller="VaccinationRecords" asp-action="Index"><span class="quick-icon icon-lilac">✧</span><span class="quick-title">Vaccinations</span><span class="quick-desc">Keep track of important protection.</span><span class="quick-arrow">→</span></a>
+        }
+        else if (User.IsInRole("Veterinarian"))
+        {
+            <a class="quick-card" asp-controller="Appointment" asp-action="Index"><span class="quick-icon icon-peach">♡</span><span class="quick-title">Appointments</span><span class="quick-desc">Review your upcoming patient visits.</span><span class="quick-arrow">→</span></a>
+            <a class="quick-card" asp-controller="VaccinationRecords" asp-action="Index"><span class="quick-icon icon-green">✧</span><span class="quick-title">Vaccination records</span><span class="quick-desc">Review and manage patient records.</span><span class="quick-arrow">→</span></a>
+            <div class="quick-card quick-card-static"><span class="quick-icon icon-lilac">＋</span><span class="quick-title">Thoughtful care</span><span class="quick-desc">Every visit is a chance to make a difference.</span></div>
+        }
+        else if (User.IsInRole("Admin"))
+        {
+            <a class="quick-card" asp-controller="Appointment" asp-action="Index"><span class="quick-icon icon-peach">♡</span><span class="quick-title">Appointments</span><span class="quick-desc">Coordinate the clinic schedule.</span><span class="quick-arrow">→</span></a>
+            <a class="quick-card" asp-controller="Services" asp-action="Index"><span class="quick-icon icon-green">＋</span><span class="quick-title">Services</span><span class="quick-desc">Manage the care we provide.</span><span class="quick-arrow">→</span></a>
+            <a class="quick-card" asp-controller="Veterinarians" asp-action="Index"><span class="quick-icon icon-lilac">✧</span><span class="quick-title">Veterinarians</span><span class="quick-desc">Manage your clinic team.</span><span class="quick-arrow">→</span></a>
+        }
+        else
+        {
+            <div class="quick-card quick-card-static"><span class="quick-icon icon-peach">♡</span><span class="quick-title">Personalised care</span><span class="quick-desc">Care that considers your pet’s unique needs.</span></div>
+            <div class="quick-card quick-card-static"><span class="quick-icon icon-green">✦</span><span class="quick-title">A friendly team</span><span class="quick-desc">A welcoming place for pets and people.</span></div>
+            <div class="quick-card quick-card-static"><span class="quick-icon icon-lilac">🐾</span><span class="quick-title">All paws welcome</span><span class="quick-desc">Here for every wag, purr and little adventure.</span></div>
+        }
+    </div>
+</section>
+<section class="care-strip">
+    <div class="container care-strip-inner"><span class="care-heart">♡</span><div><strong>Because they’re family.</strong><p>Thank you for trusting Miniri with the ones you love.</p></div><span class="care-paw">🐾</span></div>
+</section>

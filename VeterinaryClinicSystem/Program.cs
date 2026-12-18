@@ -106,6 +106,70 @@ using (var scope = app.Services.CreateScope())
                 }
             }
         }
+        // Create the assignment-required Admin account
+        var assignmentAdminEmail =
+            builder.Configuration["AssignmentAdmin:Email"];
+
+        var assignmentAdminPassword =
+            builder.Configuration["AssignmentAdmin:Password"];
+
+        if (!string.IsNullOrWhiteSpace(assignmentAdminEmail))
+        {
+            if (string.IsNullOrWhiteSpace(assignmentAdminPassword))
+            {
+                throw new InvalidOperationException(
+                    "Assignment Admin password is not configured.");
+            }
+
+            var assignmentAdmin =
+                await userManager.FindByEmailAsync(assignmentAdminEmail);
+
+            if (assignmentAdmin == null)
+            {
+                assignmentAdmin = new ApplicationUser
+                {
+                    UserName = assignmentAdminEmail,
+                    Email = assignmentAdminEmail,
+                    FullName = "Assignment Administrator",
+                    EmailConfirmed = true
+                };
+
+                var passwordHasher = scope.ServiceProvider
+                    .GetRequiredService<IPasswordHasher<ApplicationUser>>();
+
+                assignmentAdmin.PasswordHash =
+                    passwordHasher.HashPassword(
+                        assignmentAdmin,
+                        assignmentAdminPassword);
+
+                var createResult =
+                    await userManager.CreateAsync(assignmentAdmin);
+
+                if (!createResult.Succeeded)
+                {
+                    var errors = string.Join("; ",
+                        createResult.Errors.Select(e => e.Description));
+
+                    throw new InvalidOperationException(
+                        $"Failed to create Assignment Admin: {errors}");
+                }
+            }
+
+            if (!await userManager.IsInRoleAsync(assignmentAdmin, "Admin"))
+            {
+                var roleResult =
+                    await userManager.AddToRoleAsync(assignmentAdmin, "Admin");
+
+                if (!roleResult.Succeeded)
+                {
+                    var errors = string.Join("; ",
+                        roleResult.Errors.Select(e => e.Description));
+
+                    throw new InvalidOperationException(
+                        $"Failed to assign Assignment Admin role: {errors}");
+                }
+            }
+        }
     }
 }
 

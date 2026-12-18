@@ -1036,6 +1036,20 @@ public class AppointmentService : IAppointmentService
         };
     }
 
+    public async Task<bool> DeleteAppointmentAsync(int appointmentId)
+    {
+        var appointment = await _context.Appointments
+            .FirstOrDefaultAsync(a => a.Id == appointmentId);
+
+        if (appointment == null)
+            return false;
+
+        _context.Appointments.Remove(appointment);
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
 
     // Maps an appointment and its related data to AppointmentDto.
     private static AppointmentDto MapToDto(

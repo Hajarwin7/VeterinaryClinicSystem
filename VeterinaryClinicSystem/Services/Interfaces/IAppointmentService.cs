@@ -40,6 +40,8 @@ public interface IAppointmentService
         string requestingUserId,
         bool isAdmin);
 
+    Task<bool> DeleteAppointmentAsync(int appointmentId);
+
     Task<IReadOnlyList<AppointmentDto>> GetAppointmentsForVeterinarianAsync(
         string veterinarianUserId);
 

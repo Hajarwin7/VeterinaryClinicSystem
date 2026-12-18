@@ -472,4 +472,21 @@ public class AppointmentController : Controller
             Text = v.Name
         }).ToList();
     }
+
+    [HttpPost]
+    [Authorize(Roles = "Admin")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var deleted = await _appointmentService.DeleteAppointmentAsync(id);
+
+        if (!deleted)
+        {
+            TempData["ErrorMessage"] = "Appointment not found.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        TempData["SuccessMessage"] = "Appointment deleted successfully.";
+        return RedirectToAction(nameof(Index));
+    }
 }

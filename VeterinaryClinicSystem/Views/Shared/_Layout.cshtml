@@ -1,195 +1,99 @@
-﻿
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<VeterinaryClinicSystem.Data.ApplicationUser> SignInManager
+@{
+    var pageTitle = ViewData["Title"] as string ?? "Care for every paw";
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - VeterinaryClinicSystem</title>
-
-    <script type="importmap"></script>
-
+    <meta name="theme-color" content="#173f35" />
+    <title>@pageTitle · Miniri Vet Clinic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VeterinaryClinicSystem.styles.css" asp-append-version="true" />
 </head>
-
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-
-                <a class="navbar-brand"
-                   asp-controller="Home"
-                   asp-action="Index">
-                    VeterinaryClinicSystem
-                </a>
-
-                <button class="navbar-toggler" type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent"
-                        aria-expanded="false"
-                        aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-
-                    <ul class="navbar-nav flex-grow-1">
-
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-controller="Home"
-                               asp-action="Index">
-                                Home
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-controller="Home"
-                               asp-action="Privacy">
-                                Privacy
-                            </a>
-                        </li>
-
-                        @if (User.IsInRole("Member"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Pets"
-                                   asp-action="Index">
-                                    My Pets
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Appointment"
-                                   asp-action="Index">
-                                    My Appointments
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="VaccinationRecords"
-                                   asp-action="Index">
-                                    Vaccination Records
-                                </a>
-                            </li>
-                        }
-
-                        @if (User.IsInRole("Veterinarian"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Appointment"
-                                   asp-action="Index">
-                                    My Appointments
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="VaccinationRecords"
-                                   asp-action="Index">
-                                    Vaccination Records
-                                </a>
-                            </li>
-                        }
-
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Appointment"
-                                   asp-action="Index">
-                                    Manage Appointments
-                                </a>
-                            </li>
-
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle text-dark"
-                                   href="#"
-                                   id="managementDropdown"
-                                   role="button"
-                                   data-bs-toggle="dropdown"
-                                   aria-expanded="false">
-                                    Management
-                                </a>
-
-                                <ul class="dropdown-menu"
-                                    aria-labelledby="managementDropdown">
-
-                                    <li>
-                                        <a class="dropdown-item"
-                                           asp-controller="ClinicWorkingHours"
-                                           asp-action="Index">
-                                            Clinic Working Hours
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a class="dropdown-item"
-                                           asp-controller="VaccinationRecords"
-                                           asp-action="Index">
-                                            Vaccination Records
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <hr class="dropdown-divider" />
-                                    </li>
-
-                                    <li>
-                                        <a class="dropdown-item"
-                                           asp-controller="Veterinarians"
-                                           asp-action="Index">
-                                            Manage Veterinarians
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a class="dropdown-item"
-                                           asp-controller="Services"
-                                           asp-action="Index">
-                                            Manage Services
-                                        </a>
-                                    </li>
-
-                                </ul>
-                            </li>
-                        }
-
-                    </ul>
-
-                    <partial name="_LoginPartial" />
-
-                </div>
-            </div>
-        </nav>
-    </header>
-
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
+<header class="site-header">
+    <nav class="navbar navbar-expand-lg miniri-navbar">
         <div class="container">
-            &copy; 2026 - VeterinaryClinicSystem -
-            <a asp-controller="Home" asp-action="Privacy">
-                Privacy
+            <a class="navbar-brand brand-lockup" asp-controller="Home" asp-action="Index" aria-label="Miniri Vet Clinic home">
+                <span class="brand-mark" aria-hidden="true">m</span>
+                <span class="brand-copy"><strong>miniri</strong><small>VET CLINIC</small></span>
             </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNavigation">
+                <ul class="navbar-nav mx-auto align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
+                    @if (User.IsInRole("Member"))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Pets" asp-action="Index">My pets</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Appointment" asp-action="Index">Appointments</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="VaccinationRecords" asp-action="Index">Vaccinations</a></li>
+                    }
+                    @if (User.IsInRole("Veterinarian"))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Appointment" asp-action="Index">Appointments</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="VaccinationRecords" asp-action="Index">Vaccination records</a></li>
+                    }
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-controller="Appointment" asp-action="Index">Appointments</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="adminMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Clinic management</a>
+                            <ul class="dropdown-menu" aria-labelledby="adminMenu">
+                                <li><a class="dropdown-item" asp-controller="Services" asp-action="Index">Services</a></li>
+                                <li><a class="dropdown-item" asp-controller="Veterinarians" asp-action="Index">Veterinarians</a></li>
+                                <li><a class="dropdown-item" asp-controller="Specialties" asp-action="Index">Specialties</a></li>
+                                <li><a class="dropdown-item" asp-controller="VeterinarianAvailabilities" asp-action="Index">Veterinarian availability</a></li>
+                                <li><a class="dropdown-item" asp-controller="ClinicWorkingHours" asp-action="Index">Clinic working hours</a></li>
+                                <li><a class="dropdown-item" asp-controller="VaccinationRecords" asp-action="Index">Vaccination records</a></li>
+                            </ul>
+                        </li>
+                    }
+                </ul>
+                <partial name="_LoginPartial" />
+            </div>
         </div>
-    </footer>
-
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-
-    @await RenderSectionAsync("Scripts", required: false)
+    </nav>
+</header>
+<main class="site-main">
+    <div class="container">
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                @successMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] is string errorMessage)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                @errorMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+    </div>
+    @RenderBody()
+</main>
+<footer class="site-footer">
+    <div class="container footer-inner">
+        <a class="brand-lockup footer-brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark">m</span><span class="brand-copy"><strong>miniri</strong><small>VET CLINIC</small></span>
+        </a>
+        <p>Thoughtful care for every paw, whisker and wag.</p>
+        <span>© @DateTime.Now.Year Miniri Vet Clinic</span>
+    </div>
+</footer>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

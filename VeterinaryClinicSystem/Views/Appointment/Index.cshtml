@@ -386,6 +386,20 @@ else
                                 {
                                     <span class="text-muted">No actions</span>
                                 }
+
+                                <form asp-action="Delete" method="post"
+                                      onsubmit="return confirm('Are you sure you want to permanently delete this appointment?');">
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@appointment.Id" />
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger">
+                                        Delete
+                                    </button>
+                                </form>
                             }
 
                             @* Veterinarian actions *@
