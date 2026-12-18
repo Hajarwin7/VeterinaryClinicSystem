@@ -79,6 +79,179 @@ public class AppointmentService : IAppointmentService
             .ToListAsync();
     }
 
+
+    public async Task<IReadOnlyList<AvailableAppointmentSlotDto>>
+        GetAvailableSlotsAsync(int serviceId, DateOnly date)
+    {
+        var service = await _context.Services
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Id == serviceId && s.IsActive);
+
+        if (service == null)
+            return Array.Empty<AvailableAppointmentSlotDto>();
+
+        var dayOfWeek = date.DayOfWeek;
+        var duration = service.DurationMinutes;
+        var dayStart = date.ToDateTime(TimeOnly.MinValue);
+        var dayEnd = dayStart.AddDays(1);
+
+        var clinicHours = await _context.ClinicWorkingHours
+            .AsNoTracking()
+            .Where(h => h.DayOfWeek == dayOfWeek && h.IsActive)
+            .OrderBy(h => h.StartTime)
+            .ToListAsync();
+
+        var result = new List<AvailableAppointmentSlotDto>();
+
+        if (clinicHours.Count == 0)
+            return result;
+
+        if (service.Category == ServiceCategory.Grooming)
+        {
+            foreach (var hour in clinicHours)
+            {
+                var start = date.ToDateTime(hour.StartTime);
+                var end = date.ToDateTime(hour.EndTime);
+
+                if (start < DateTime.Now)
+                    start = DateTime.Now;
+
+                if (end - start < TimeSpan.FromMinutes(duration))
+                    continue;
+
+                result.Add(new AvailableAppointmentSlotDto
+                {
+                    VeterinarianId = null,
+                    VeterinarianName = "Not required",
+                    AvailableFrom = start,
+                    LastAvailableStart = end.AddMinutes(-duration),
+                    DurationMinutes = duration
+                });
+            }
+
+            return result;
+        }
+
+        var veterinarians = await _context.Veterinarians
+            .AsNoTracking()
+            .Where(v =>
+                v.IsActive &&
+                v.VeterinarianServices.Any(vs =>
+                    vs.ServiceId == serviceId &&
+                    vs.Service.IsActive))
+            .OrderBy(v => v.User.FullName)
+            .Select(v => new LookupItemDto
+            {
+                Id = v.Id,
+                Name = v.User.FullName
+            })
+            .ToListAsync();
+
+        foreach (var veterinarian in veterinarians)
+        {
+            var availability = await _context.VeterinarianAvailabilities
+                .AsNoTracking()
+                .Where(a =>
+                    a.VeterinarianId == veterinarian.Id &&
+                    a.DayOfWeek == dayOfWeek &&
+                    a.IsActive)
+                .OrderBy(a => a.StartTime)
+                .ToListAsync();
+
+            var appointments = await _context.Appointments
+                .AsNoTracking()
+                .Where(a =>
+                    a.VeterinarianId == veterinarian.Id &&
+                    a.AppointmentDateTime >= dayStart &&
+                    a.AppointmentDateTime < dayEnd &&
+                    a.Status != "Rejected" &&
+                    a.Status != "Cancelled")
+                .OrderBy(a => a.AppointmentDateTime)
+                .Select(a => new
+                {
+                    a.AppointmentDateTime,
+                    a.DurationMinutes
+                })
+                .ToListAsync();
+
+            foreach (var clinicHour in clinicHours)
+            {
+                var clinicStart = date.ToDateTime(clinicHour.StartTime);
+                var clinicEnd = date.ToDateTime(clinicHour.EndTime);
+
+                foreach (var vetHour in availability)
+                {
+                    var vetStart = date.ToDateTime(vetHour.StartTime);
+                    var vetEnd = date.ToDateTime(vetHour.EndTime);
+
+                    var windowStart = clinicStart > vetStart
+                        ? clinicStart
+                        : vetStart;
+
+                    var windowEnd = clinicEnd < vetEnd
+                        ? clinicEnd
+                        : vetEnd;
+
+                    if (windowStart < DateTime.Now)
+                        windowStart = DateTime.Now;
+
+                    if (windowEnd - windowStart < TimeSpan.FromMinutes(duration))
+                        continue;
+
+                    var busyPeriods = appointments
+                        .Select(a => new
+                        {
+                            Start = a.AppointmentDateTime,
+                            End = a.AppointmentDateTime.AddMinutes(a.DurationMinutes)
+                        })
+                        .Where(a =>
+                            a.Start < windowEnd &&
+                            a.End > windowStart)
+                        .OrderBy(a => a.Start)
+                        .ToList();
+
+                    var freeStart = windowStart;
+
+                    foreach (var busy in busyPeriods)
+                    {
+                        if (busy.Start > freeStart &&
+                            busy.Start - freeStart >= TimeSpan.FromMinutes(duration))
+                        {
+                            result.Add(new AvailableAppointmentSlotDto
+                            {
+                                VeterinarianId = veterinarian.Id,
+                                VeterinarianName = veterinarian.Name,
+                                AvailableFrom = freeStart,
+                                LastAvailableStart = busy.Start.AddMinutes(-duration),
+                                DurationMinutes = duration
+                            });
+                        }
+
+                        if (busy.End > freeStart)
+                            freeStart = busy.End;
+                    }
+
+                    if (windowEnd - freeStart >= TimeSpan.FromMinutes(duration))
+                    {
+                        result.Add(new AvailableAppointmentSlotDto
+                        {
+                            VeterinarianId = veterinarian.Id,
+                            VeterinarianName = veterinarian.Name,
+                            AvailableFrom = freeStart,
+                            LastAvailableStart = windowEnd.AddMinutes(-duration),
+                            DurationMinutes = duration
+                        });
+                    }
+                }
+            }
+        }
+
+        return result
+            .OrderBy(s => s.AvailableFrom)
+            .ToList();
+    }
+
+
     // Creates a new appointment after checking the pet, service,
     // veterinarian requirements, and availability.
     public async Task<AppointmentDto> CreateAppointmentAsync(

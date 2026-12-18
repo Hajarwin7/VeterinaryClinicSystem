@@ -68,4 +68,7 @@ public interface IAppointmentService
     Task<CreateAppointmentDto?> GetAppointmentForEditAsync(
     int appointmentId,
     string ownerId);
+
+    Task<IReadOnlyList<AvailableAppointmentSlotDto>>
+    GetAvailableSlotsAsync(int serviceId, DateOnly date);
 }

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using VeterinaryClinicSystem.Data;
 using VeterinaryClinicSystem.Services.Implementations;
 using VeterinaryClinicSystem.Services.Interfaces;
+using ModelContextProtocol.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,6 +39,12 @@ builder.Services.AddScoped<IVeterinarianAvailabilityService, VeterinarianAvailab
 builder.Services.AddScoped<IClinicWorkingHoursService, ClinicWorkingHoursService>();
 builder.Services.AddScoped<IPetManagementService, PetManagementService>();
 builder.Services.AddScoped<IVaccinationRecordService, VaccinationRecordService>();
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .AddAuthorizationFilters()
+    .WithToolsFromAssembly();
+
 var app = builder.Build();
 
 
@@ -123,6 +130,7 @@ app.UseAuthorization();
 app.MapStaticAssets();
 // Map REST API controllers
 app.MapControllers();
+app.MapMcp("/mcp").RequireAuthorization();
 
 
 app.MapControllerRoute(
