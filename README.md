@@ -182,6 +182,10 @@ erDiagram
 
 ## Application Screenshots
 
+### Home Page
+
+![Miniri Vet Clinic Home Page](Images/Homepage.webp)
+
 ### Admin Panel
 ![Admin Panel](Images/AdminPanel.png)
 
