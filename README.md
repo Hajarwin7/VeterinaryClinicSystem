@@ -184,7 +184,7 @@ erDiagram
 
 ### Home Page
 
-![Miniri Vet Clinic Home Page](Images/Homepage.webp)
+![Miniri Vet Clinic Home Page](Images/Homepage.png)
 
 ### Admin Panel
 ![Admin Panel](Images/AdminPanel.png)
