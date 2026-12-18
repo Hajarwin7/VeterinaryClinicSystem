@@ -1,0 +1,52 @@
+﻿@model IReadOnlyList<VeterinaryClinicSystem.Models.Service>
+
+@{
+    ViewData["Title"] = "My Services";
+}
+
+<section class="services-section">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">YOUR SPECIALTIES</span>
+                <h2>My Services.</h2>
+            </div>
+            <p>Services assigned to you at Miniri Vet Clinic.</p>
+        </div>
+
+        <div class="service-grid">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var service in Model)
+                {
+                    <article class="service-card" tabindex="0">
+                        <h3>@service.Name</h3>
+
+                        <div class="service-meta">
+                            <span>
+                                Duration:
+                                <strong>@service.DurationMinutes min</strong>
+                            </span>
+
+                            <span>
+                                Price:
+                                <strong>₺@service.Price.ToString("N2")</strong>
+                            </span>
+                        </div>
+
+                        <div class="service-card-details">
+                            @if (!string.IsNullOrWhiteSpace(service.Description))
+                            {
+                                <p>@service.Description</p>
+                            }
+                        </div>
+                    </article>
+                }
+            }
+            else
+            {
+                <p>No services have been assigned to you yet.</p>
+            }
+        </div>
+    </div>
+</section>

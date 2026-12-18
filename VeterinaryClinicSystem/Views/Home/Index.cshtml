@@ -1,3 +1,4 @@
+@model IReadOnlyList<VeterinaryClinicSystem.Models.Service>
 @{
     ViewData["Title"] = "Care that feels like home";
 }
@@ -84,6 +85,49 @@
         }
     </div>
 </section>
+
+
+<section class="services-section">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">WHAT WE OFFER</span>
+                <h2>Our Services.</h2>
+            </div>
+            <p>Thoughtful care for every little companion.</p>
+        </div>
+
+        <div class="service-grid">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var service in Model)
+                {
+                    <article class="service-card" tabindex="0">
+                        <h3>@service.Name</h3>
+
+                        <div class="service-meta">
+                            <span>Duration: <strong>@service.DurationMinutes min</strong></span>
+                            <span>Price: <strong>₺@service.Price.ToString("N2")</strong></span>
+                        </div>
+
+                        <div class="service-card-details">
+                            @if (!string.IsNullOrWhiteSpace(service.Description))
+                            {
+                                <p>@service.Description</p>
+                            }
+                        </div>
+                    </article>
+                }
+            }
+            else
+            {
+                <p>Our services will be available soon.</p>
+            }
+        </div>
+    </div>
+</section>
+
+
 <section class="care-strip">
     <div class="container care-strip-inner"><span class="care-heart">♡</span><div><strong>Because they’re family.</strong><p>Thank you for trusting Miniri with the ones you love.</p></div><span class="care-paw">🐾</span></div>
 </section>

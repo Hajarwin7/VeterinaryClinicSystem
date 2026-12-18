@@ -23,6 +23,15 @@ public class ServiceCatalogService : IServiceCatalogService
             .ToListAsync();
     }
 
+    public async Task<IReadOnlyList<Service>> GetActiveAsync()
+    {
+        return await _context.Services
+            .AsNoTracking()
+            .Where(s => s.IsActive)
+            .OrderBy(s => s.Name)
+            .ToListAsync();
+    }
+
     public async Task<Service?> GetByIdAsync(int id)
     {
         return await _context.Services

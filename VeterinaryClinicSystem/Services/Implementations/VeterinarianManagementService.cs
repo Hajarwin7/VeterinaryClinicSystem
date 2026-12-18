@@ -34,6 +34,17 @@ public class VeterinarianManagementService : IVeterinarianManagementService
             .ToListAsync();
     }
 
+    public async Task<IReadOnlyList<Service>> GetMyServicesAsync(string userId)
+    {
+        return await _context.VeterinarianServices
+            .AsNoTracking()
+            .Where(vs => vs.Veterinarian.UserId == userId
+                         && vs.Service.IsActive)
+            .Select(vs => vs.Service)
+            .OrderBy(s => s.Name)
+            .ToListAsync();
+    }
+
 
     public async Task<Veterinarian?> GetByIdAsync(int id)
     {

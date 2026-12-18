@@ -8,6 +8,8 @@ public interface IVeterinarianManagementService
 {
     Task<IReadOnlyList<Veterinarian>> GetAllAsync();
 
+    Task<IReadOnlyList<Service>> GetMyServicesAsync(string userId);
+
     Task<Veterinarian?> GetByIdAsync(int id);
 
     Task<bool> CreateAsync(VeterinarianFormViewModel model);

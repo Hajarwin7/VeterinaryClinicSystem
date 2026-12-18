@@ -37,11 +37,18 @@
                         <li class="nav-item"><a class="nav-link" asp-controller="Appointment" asp-action="Index">Appointments</a></li>
                         <li class="nav-item"><a class="nav-link" asp-controller="VaccinationRecords" asp-action="Index">Vaccinations</a></li>
                     }
-                    @if (User.IsInRole("Veterinarian"))
-                    {
-                        <li class="nav-item"><a class="nav-link" asp-controller="Appointment" asp-action="Index">Appointments</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="VaccinationRecords" asp-action="Index">Vaccination records</a></li>
-                    }
+                        @if (User.IsInRole("Veterinarian"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Appointment" asp-action="Index">Appointments</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="MyServices">My Services</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="VaccinationRecords" asp-action="Index">Vaccination records</a>
+                            </li>
+                        }
                     @if (User.IsInRole("Admin"))
                     {
                         <li class="nav-item"><a class="nav-link" asp-controller="Appointment" asp-action="Index">Appointments</a></li>
