@@ -286,13 +286,13 @@ The project includes a **working MCP server** built with the official **ModelCon
 - The MCP endpoint and availability tool require authentication.
 - Successful MCP Inspector tests verified tool discovery and calls, appointment creation with `Pending` status, and rejection of an attempt to access another member's pet.
 
-### MCP Inspector – Available Tools
+### MCP Inspector – Tools
 ![MCP Inspector – Available Tools](Images/MCPtool1.png)
 
-### MCP Inspector – Tool Execution
+
 ![MCP Inspector – Tool Execution](Images/MCPtool2.png)
 
-### MCP Inspector – Tool Results
+
 ![MCP Inspector – Tool Results](Images/MCPtool3.png)
 
 ---
