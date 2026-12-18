@@ -39,9 +39,9 @@ The project also includes a **REST API** and an authenticated **MCP server** wit
 | **Veterinarian** | View assigned appointments, approve/reject assigned appointments and record examination notes. |
 | **Member** | Manage personal pets and vaccination records, book appointments and view personal appointments. |
 
-### Admin Account
 
-The required student account **`B241200553@sakarya.edu.tr`** is assigned the **Admin** role.
+
+**`B241200553@sakarya.edu.tr`** is assigned the **Admin** role.
 
 ---
 
