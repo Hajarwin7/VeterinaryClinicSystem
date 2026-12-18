@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using VeterinaryClinicSystem.Data;
 using VeterinaryClinicSystem.DTOs;
+using VeterinaryClinicSystem.Exceptions;
 using VeterinaryClinicSystem.Models;
 using VeterinaryClinicSystem.Services.Interfaces;
 
@@ -106,8 +107,24 @@ public class AppointmentService : IAppointmentService
         if (clinicHours.Count == 0)
             return result;
 
+
         if (service.Category == ServiceCategory.Grooming)
         {
+            var appointments = await _context.Appointments
+                .AsNoTracking()
+                .Where(a =>
+                    a.AppointmentDateTime >= dayStart &&
+                    a.AppointmentDateTime < dayEnd &&
+                    a.Status != "Rejected" &&
+                    a.Status != "Cancelled" &&
+                    a.Service.Category == ServiceCategory.Grooming)
+                .Select(a => new
+                {
+                    a.AppointmentDateTime,
+                    a.DurationMinutes
+                })
+                .ToListAsync();
+
             foreach (var hour in clinicHours)
             {
                 var start = date.ToDateTime(hour.StartTime);
@@ -119,18 +136,55 @@ public class AppointmentService : IAppointmentService
                 if (end - start < TimeSpan.FromMinutes(duration))
                     continue;
 
-                result.Add(new AvailableAppointmentSlotDto
+                var busyPeriods = appointments
+                    .Select(a => new
+                    {
+                        Start = a.AppointmentDateTime,
+                        End = a.AppointmentDateTime.AddMinutes(a.DurationMinutes)
+                    })
+                    .Where(a =>
+                        a.Start < end &&
+                        a.End > start)
+                    .OrderBy(a => a.Start)
+                    .ToList();
+
+                var freeStart = start;
+
+                foreach (var busy in busyPeriods)
                 {
-                    VeterinarianId = null,
-                    VeterinarianName = "Not required",
-                    AvailableFrom = start,
-                    LastAvailableStart = end.AddMinutes(-duration),
-                    DurationMinutes = duration
-                });
+                    if (busy.Start > freeStart &&
+                        busy.Start - freeStart >= TimeSpan.FromMinutes(duration))
+                    {
+                        result.Add(new AvailableAppointmentSlotDto
+                        {
+                            VeterinarianId = null,
+                            VeterinarianName = "Not required",
+                            AvailableFrom = freeStart,
+                            LastAvailableStart = busy.Start.AddMinutes(-duration),
+                            DurationMinutes = duration
+                        });
+                    }
+
+                    if (busy.End > freeStart)
+                        freeStart = busy.End;
+                }
+
+                if (end - freeStart >= TimeSpan.FromMinutes(duration))
+                {
+                    result.Add(new AvailableAppointmentSlotDto
+                    {
+                        VeterinarianId = null,
+                        VeterinarianName = "Not required",
+                        AvailableFrom = freeStart,
+                        LastAvailableStart = end.AddMinutes(-duration),
+                        DurationMinutes = duration
+                    });
+                }
             }
 
             return result;
         }
+
 
         var veterinarians = await _context.Veterinarians
             .AsNoTracking()
@@ -271,7 +325,7 @@ public class AppointmentService : IAppointmentService
 
         if (pet == null)
         {
-            throw new InvalidOperationException(
+            throw new NotFoundException(
                 "Pet not found or does not belong to this owner.");
         }
 
@@ -282,7 +336,7 @@ public class AppointmentService : IAppointmentService
 
         if (service == null)
         {
-            throw new InvalidOperationException(
+            throw new NotFoundException(
                 "Service not found or is inactive.");
         }
 
@@ -305,7 +359,7 @@ public class AppointmentService : IAppointmentService
 
             if (veterinarian == null)
             {
-                throw new InvalidOperationException(
+                throw new NotFoundException(
                     "Veterinarian not found or is inactive.");
             }
 
@@ -366,24 +420,33 @@ public class AppointmentService : IAppointmentService
             }
         }
 
-        // Prevent overlapping appointments for the same pet
-        // or the same veterinarian.
+
+        // Prevent overlapping appointments.
         var hasConflict = await _context.Appointments
-      .AnyAsync(a =>
-          a.Status != "Rejected" &&
-          a.Status != "Cancelled" &&
-          a.AppointmentDateTime < appointmentEnd &&
-          a.AppointmentDateTime.AddMinutes(
-              a.DurationMinutes) > appointmentStart &&
-          (
-              a.PetId == pet.Id ||
-              (veterinarianId.HasValue &&
-               a.VeterinarianId == veterinarianId)
-          ));
+            .AnyAsync(a =>
+                a.Status != "Rejected" &&
+                a.Status != "Cancelled" &&
+                a.AppointmentDateTime < appointmentEnd &&
+                a.AppointmentDateTime.AddMinutes(a.DurationMinutes) > appointmentStart &&
+                (
+                    // Grooming appointments share the same grooming resource.
+                    (service.Category == ServiceCategory.Grooming &&
+                     a.Service.Category == ServiceCategory.Grooming)
+                    ||
+                    // Medical appointments must not overlap
+                    // for the same pet or veterinarian.
+                    (service.Category != ServiceCategory.Grooming &&
+                     (
+                         a.PetId == pet.Id ||
+                         (veterinarianId.HasValue &&
+                          a.VeterinarianId == veterinarianId)
+                     ))
+                ));
+
 
         if (hasConflict)
         {
-            throw new InvalidOperationException(
+            throw new ConflictException(
                 "The selected time conflicts with an existing appointment for this veterinarian or pet.");
         }
 
@@ -467,6 +530,83 @@ public class AppointmentService : IAppointmentService
             .Where(a =>
                 a.Veterinarian != null &&
                 a.Veterinarian.UserId == veterinarianUserId)
+            .Include(a => a.Pet)
+            .Include(a => a.Service)
+            .Include(a => a.Veterinarian)
+                .ThenInclude(v => v!.User)
+            .OrderByDescending(a => a.AppointmentDateTime)
+            .ToListAsync();
+
+        return appointments
+            .Select(a => MapToDto(a))
+            .ToList();
+    }
+
+    // Searches appointments in the database using optional filters.
+    public async Task<IReadOnlyList<AppointmentDto>> SearchAppointmentsAsync(
+        string userId,
+        bool isAdmin,
+        bool isVeterinarian,
+        string? status,
+        DateTime? date,
+        string? veterinarian,
+        string? service)
+    {
+        IQueryable<Appointment> query = _context.Appointments;
+
+        // Restrict results according to the current user's role.
+        if (isVeterinarian)
+        {
+            query = query.Where(a =>
+                a.Veterinarian != null &&
+                a.Veterinarian.UserId == userId);
+        }
+        else if (!isAdmin)
+        {
+            query = query.Where(a =>
+                a.Pet.OwnerId == userId);
+        }
+
+        // Filter by appointment status.
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            var selectedStatus = status.Trim();
+
+            query = query.Where(a =>
+                a.Status == selectedStatus);
+        }
+
+        // Filter by appointment date.
+        if (date.HasValue)
+        {
+            var selectedDate = date.Value.Date;
+            var nextDate = selectedDate.AddDays(1);
+
+            query = query.Where(a =>
+                a.AppointmentDateTime >= selectedDate &&
+                a.AppointmentDateTime < nextDate);
+        }
+
+        // Filter by veterinarian name.
+        if (!string.IsNullOrWhiteSpace(veterinarian))
+        {
+            var searchName = veterinarian.Trim();
+
+            query = query.Where(a =>
+                a.Veterinarian != null &&
+                a.Veterinarian.User.FullName.Contains(searchName));
+        }
+
+        // Filter by service name.
+        if (!string.IsNullOrWhiteSpace(service))
+        {
+            var searchService = service.Trim();
+
+            query = query.Where(a =>
+                a.Service.Name.Contains(searchService));
+        }
+
+        var appointments = await query
             .Include(a => a.Pet)
             .Include(a => a.Service)
             .Include(a => a.Veterinarian)
@@ -625,7 +765,7 @@ public class AppointmentService : IAppointmentService
 
         if (pet == null)
         {
-            throw new InvalidOperationException(
+            throw new NotFoundException(
                 "Pet not found or does not belong to this owner.");
         }
 
@@ -636,7 +776,7 @@ public class AppointmentService : IAppointmentService
 
         if (service == null)
         {
-            throw new InvalidOperationException(
+            throw new NotFoundException(
                 "Service not found or is inactive.");
         }
 
@@ -658,7 +798,7 @@ public class AppointmentService : IAppointmentService
 
             if (veterinarian == null)
             {
-                throw new InvalidOperationException(
+                throw new NotFoundException(
                     "Veterinarian not found or is inactive.");
             }
 
@@ -726,17 +866,26 @@ public class AppointmentService : IAppointmentService
                 a.Status != "Rejected" &&
                 a.Status != "Cancelled" &&
                 a.AppointmentDateTime < appointmentEnd &&
-                a.AppointmentDateTime.AddMinutes(
-                    a.DurationMinutes) > appointmentStart &&
+                a.AppointmentDateTime.AddMinutes(a.DurationMinutes) > appointmentStart &&
                 (
-                    a.PetId == pet.Id ||
-                    (veterinarianId.HasValue &&
-                     a.VeterinarianId == veterinarianId)
+                    // Grooming appointments share the same grooming resource.
+                    (service.Category == ServiceCategory.Grooming &&
+                     a.Service.Category == ServiceCategory.Grooming)
+                    ||
+                    // Medical appointments must not overlap
+                    // for the same pet or veterinarian.
+                    (service.Category != ServiceCategory.Grooming &&
+                     (
+                         a.PetId == pet.Id ||
+                         (veterinarianId.HasValue &&
+                          a.VeterinarianId == veterinarianId)
+                     ))
                 ));
+
 
         if (hasConflict)
         {
-            throw new InvalidOperationException(
+            throw new ConflictException(
                 "The selected time conflicts with an existing appointment for this veterinarian or pet.");
         }
 
